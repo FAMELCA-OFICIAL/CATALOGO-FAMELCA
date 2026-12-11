@@ -398,6 +398,7 @@
       z-index: 50; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
     }
     .modal-bg.open { display: flex; }
+    .modal-bg.modal-encima { z-index: 70; }
     .modal {
       background: #fff; width: 100%; max-width: 680px; border-radius: 14px; padding: 20px;
       display: flex; flex-direction: column; gap: 14px; max-height: 92vh; overflow-y: auto;
@@ -419,6 +420,64 @@
       width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 7px; font-size: 14px; background: #fff;
     }
     .modal-acciones { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+
+    /* MODAL SELECTOR DE CATEGORÍA */
+    .cat-modal-card {
+      background: #fff; width: 100%; max-width: 660px; border-radius: 16px;
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 45px rgba(0,0,0,0.22);
+    }
+    .cat-modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cat-modal-titulo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 17px; font-weight: 700; color: #1f2937; margin: 0;
+    }
+    .btn-cerrar-cat {
+      width: 34px; height: 34px; border-radius: 8px; border: none;
+      background: #f3f4f6; color: #374151; font-size: 18px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-cerrar-cat:hover { background: #e5e7eb; }
+    .cat-buscar-inp {
+      width: 100%; padding: 10px 14px; border: 1px solid #d1d5db;
+      border-radius: 9px; font-size: 14px; color: #1f2937; outline: none;
+    }
+    .cat-buscar-inp:focus { border-color: #ef4444; }
+    .cat-grid-opciones {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (max-width: 560px) { .cat-grid-opciones { grid-template-columns: 1fr; } }
+    .cat-opcion-btn {
+      width: 100%; padding: 14px 16px; border-radius: 10px;
+      border: 1px solid #e5e7eb; background: #fff; color: #4b5563;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.3px;
+      text-transform: uppercase; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .cat-opcion-btn:hover { border-color: #cbd5e1; background: #f9fafb; }
+    .cat-opcion-btn.seleccionada {
+      border: 1.5px solid #ef4444; color: #1f2937; background: #fff;
+    }
+    .cat-check-rojo {
+      color: #ef4444; font-size: 16px; font-weight: bold;
+    }
+    .btn-nueva-cat {
+      width: 100%; padding: 12px 16px; border-radius: 10px;
+      border: 1px solid #22c55e; background: #f0fdf4; color: #15803d;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-nueva-cat:hover { background: #dcfce7; }
+    .nueva-cat-form {
+      display: flex; gap: 8px; margin-top: 2px;
+    }
+    .nueva-cat-form input {
+      flex: 1; padding: 10px 12px; border: 1px solid #86efac;
+      border-radius: 9px; font-size: 14px; text-transform: uppercase;
+    }
 
     .sobre-catalogo-btn {
       flex: 1; padding: 11px 12px; border-radius: 10px;
@@ -797,7 +856,7 @@
             </div>
             <div class="campo">
               <label>Categoría</label>
-              <input type="text" id="inpCategoria" placeholder="Ej. HERRAMIENTAS" />
+              <input type="text" id="inpCategoria" readonly placeholder="Seleccionar categoría..." onclick="abrirModalCategoria()" style="cursor:pointer; background:#f9fafb;" />
             </div>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
@@ -819,6 +878,45 @@
       <div class="modal-acciones">
         <button class="btn-sec" onclick="cerrarModal()">Cancelar</button>
         <button class="btn-verde" id="btnGuardarProducto" onclick="guardarProducto()">Subir producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SELECCIONAR CATEGORÍA -->
+  <div class="modal-bg modal-encima" id="modalCategoria" onclick="if(event.target===this) cerrarModalCategoria()">
+    <div class="cat-modal-card">
+      <div class="cat-modal-header">
+        <h3 class="cat-modal-titulo">
+          <span>🏷️</span>
+          <span>Seleccionar categoría</span>
+        </h3>
+        <button class="btn-cerrar-cat" onclick="cerrarModalCategoria()" title="Cerrar">✕</button>
+      </div>
+
+      <input
+        type="text"
+        class="cat-buscar-inp"
+        id="inpBuscarCategoria"
+        placeholder="Buscar categoría..."
+        oninput="renderOpcionesCategoria()"
+      />
+
+      <div class="cat-grid-opciones" id="grillaOpcionesCategoria"></div>
+
+      <button type="button" class="btn-nueva-cat" id="btnMostrarNuevaCat" onclick="mostrarFormularioNuevaCategoria()">
+        <span>＋</span>
+        <span>Nueva categoría</span>
+      </button>
+
+      <div class="nueva-cat-form oculto" id="formNuevaCategoria">
+        <input
+          type="text"
+          id="inpNuevaCategoria"
+          placeholder="Nombre de la nueva categoría..."
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); crearYSeleccionarCategoria(); }"
+        />
+        <button type="button" class="btn-verde" onclick="crearYSeleccionarCategoria()">Guardar</button>
+        <button type="button" class="btn-sec" onclick="ocultarFormularioNuevaCategoria()">Cancelar</button>
       </div>
     </div>
   </div>
@@ -902,6 +1000,17 @@
       ]
     };
 
+    const CATEGORIAS_BASE = [
+      "HERRAMIENTAS",
+      "ELECTRICOS",
+      "GRIFERIA",
+      "ADHESIVOS",
+      "LIMPIEZA",
+      "FERRETERIA GENERAL",
+      "CERRADURAS",
+      "MAQUINARIAS Y ACCESORIOS"
+    ];
+
     const CONFIG_BASE = {
       nombreTienda: "FAMELCA DISTRIBUIDOR FERRETERO",
       eslogan: "Distribuidor Ferretero, calidad y confianza al mejor precio.",
@@ -913,7 +1022,8 @@
       tiktok: "https://tiktok.com",
       promocion: "",
       metodosPago: "Efectivo, Yape / Plin y transferencia bancaria",
-      suscripcion: "Anual"
+      suscripcion: "Anual",
+      categorias: [...CATEGORIAS_BASE]
     };
 
     const USUARIOS_BASE = [
@@ -930,6 +1040,10 @@
     ];
 
     let config = { ...CONFIG_BASE, ...(JSON.parse(localStorage.getItem("mi_catalogo_config")) || {}) };
+    if (!Array.isArray(config.categorias) || !config.categorias.length) {
+      config.categorias = [...CATEGORIAS_BASE];
+    }
+
     let productos = JSON.parse(localStorage.getItem("mi_catalogo_db")) || structuredClone(DATOS_BASE);
     let usuarios = JSON.parse(localStorage.getItem("mi_catalogo_usuarios")) || structuredClone(USUARIOS_BASE);
 
@@ -967,6 +1081,89 @@
         if (encontrado) return encontrado;
       }
       return TEMAS.claros[0];
+    }
+
+    function obtenerListaCategorias() {
+      const setCats = new Set([
+        ...(Array.isArray(config.categorias) ? config.categorias : []),
+        ...productos.map(p => (p.categoria || "").trim().toUpperCase()).filter(Boolean)
+      ]);
+      return [...setCats];
+    }
+
+    function abrirModalCategoria() {
+      document.getElementById("inpBuscarCategoria").value = "";
+      ocultarFormularioNuevaCategoria();
+      renderOpcionesCategoria();
+      document.getElementById("modalCategoria").classList.add("open");
+      setTimeout(() => document.getElementById("inpBuscarCategoria").focus(), 40);
+    }
+
+    function cerrarModalCategoria() {
+      document.getElementById("modalCategoria").classList.remove("open");
+    }
+
+    function renderOpcionesCategoria() {
+      const q = (document.getElementById("inpBuscarCategoria").value || "").trim().toUpperCase();
+      const actual = (document.getElementById("inpCategoria").value || "").trim().toUpperCase();
+      const cats = obtenerListaCategorias().filter(c => !q || c.toUpperCase().includes(q));
+
+      const grid = document.getElementById("grillaOpcionesCategoria");
+      if (!cats.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#6b7280; font-size:13px; margin:8px 0;">No se encontraron categorías con ese nombre.</p>`;
+        return;
+      }
+
+      grid.innerHTML = cats.map(cat => {
+        const seleccionada = cat.toUpperCase() === actual;
+        const safeCat = cat.replace(/'/g, "\\'");
+        return `
+          <button
+            type="button"
+            class="cat-opcion-btn ${seleccionada ? "seleccionada" : ""}"
+            onclick="seleccionarCategoriaModal('${safeCat}')"
+          >
+            <span>${cat}</span>
+            ${seleccionada ? `<span class="cat-check-rojo">✓</span>` : `<span></span>`}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function seleccionarCategoriaModal(cat) {
+      document.getElementById("inpCategoria").value = cat.toUpperCase();
+      cerrarModalCategoria();
+    }
+
+    function mostrarFormularioNuevaCategoria() {
+      document.getElementById("btnMostrarNuevaCat").classList.add("oculto");
+      const form = document.getElementById("formNuevaCategoria");
+      form.classList.remove("oculto");
+      const inp = document.getElementById("inpNuevaCategoria");
+      inp.value = "";
+      inp.focus();
+    }
+
+    function ocultarFormularioNuevaCategoria() {
+      document.getElementById("formNuevaCategoria").classList.add("oculto");
+      document.getElementById("btnMostrarNuevaCat").classList.remove("oculto");
+      document.getElementById("inpNuevaCategoria").value = "";
+    }
+
+    async function crearYSeleccionarCategoria() {
+      const inp = document.getElementById("inpNuevaCategoria");
+      const nueva = inp.value.trim().toUpperCase();
+      if (!nueva) return alert("Escribe el nombre de la categoría.");
+
+      const actuales = obtenerListaCategorias();
+      if (!actuales.some(c => c.toUpperCase() === nueva)) {
+        config.categorias = [...actuales, nueva];
+        await guardarConfig();
+      }
+
+      document.getElementById("inpCategoria").value = nueva;
+      ocultarFormularioNuevaCategoria();
+      cerrarModalCategoria();
     }
 
     function htmlLogo(claseImg) {
@@ -1070,6 +1267,9 @@
 
         if (!cfgErr && cfgData && cfgData.data) {
           config = { ...CONFIG_BASE, ...cfgData.data };
+          if (!Array.isArray(config.categorias) || !config.categorias.length) {
+            config.categorias = [...CATEGORIAS_BASE];
+          }
           try {
             localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
           } catch (e) {}
@@ -1750,7 +1950,7 @@
         document.getElementById("inpNombre").value = p.nombre;
         document.getElementById("inpDesc").value = p.desc || "";
         document.getElementById("inpMarca").value = p.marca;
-        document.getElementById("inpCategoria").value = p.categoria;
+        document.getElementById("inpCategoria").value = (p.categoria || "").toUpperCase();
         document.getElementById("inpPrecio").value = p.precio;
         document.getElementById("inpStock").value = p.stock;
         document.getElementById("inpUnidad").value = p.unidad;
@@ -1773,7 +1973,10 @@
       }
     }
 
-    function cerrarModal() { document.getElementById("modalProducto").classList.remove("open"); }
+    function cerrarModal() {
+      cerrarModalCategoria();
+      document.getElementById("modalProducto").classList.remove("open");
+    }
 
     async function guardarProducto() {
       if (!tieneControlTotal()) return;
@@ -1789,11 +1992,17 @@
         ? candidatoFoto
         : (candidatoFoto || "https://placehold.co/600x450/ffffff/111827.png?text=Sin+Foto");
 
+      const categoriaFinal = (document.getElementById("inpCategoria").value.trim() || "GENERAL").toUpperCase();
+      if (!obtenerListaCategorias().some(c => c.toUpperCase() === categoriaFinal)) {
+        config.categorias = [...obtenerListaCategorias(), categoriaFinal];
+        await guardarConfig();
+      }
+
       const datos = {
         nombre,
         desc: document.getElementById("inpDesc").value.trim(),
         marca: document.getElementById("inpMarca").value.trim() || "FAMELCA",
-        categoria: (document.getElementById("inpCategoria").value.trim() || "GENERAL").toUpperCase(),
+        categoria: categoriaFinal,
         precio: parseFloat(document.getElementById("inpPrecio").value) || 0,
         stock: parseInt(document.getElementById("inpStock").value, 10) || 0,
         unidad: document.getElementById("inpUnidad").value.trim() || "Und",
