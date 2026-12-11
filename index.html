@@ -348,6 +348,7 @@
       background: #16a34a; color: #fff; border: none; padding: 9px 14px;
       border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
     }
+    .btn-verde:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sec {
       background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; padding: 8px 12px;
       border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
@@ -409,6 +410,7 @@
       min-height: 185px; display: flex; flex-direction: column; align-items: center;
       justify-content: center; text-align: center; padding: 14px; cursor: pointer; gap: 8px;
     }
+    .dropzone.dragover { border-color: var(--color-principal); background: #fff7ed; }
     .dropzone img { max-width: 100%; max-height: 135px; object-fit: contain; border-radius: 6px; }
 
     .campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
@@ -437,7 +439,10 @@
 <script>
   const SUPABASE_CONFIG = {
     url: "https://wriyxbwvaokxxfsqtyfs.supabase.co",
-    anonKey: "sb_publishable_jm6i2ttCKPODPZFLna5jaw_TYORs36W"
+    anonKey: "sb_publishable_jm6i2ttCKPODPZFLna5jaw_TYORs36W",
+    bucketFotos: "fotos - productos",
+    tablaProductos: "catalogo_productos",
+    tablaConfig: "catalogo_config"
   };
 
   const supabaseClient = window.supabase.createClient(
@@ -766,11 +771,12 @@
             <div id="dropTexto">
               <div style="font-size:28px;">🖼️</div>
               <div style="font-size:13px; color:#4b5563; margin:6px 0;">Arrastra tu imagen aquí o</div>
-              <span class="btn-sec" style="display:inline-block;">+ Agregar imagen</span>
+              <span class="btn-sec" id="btnTextoImagen" style="display:inline-block;">+ Agregar imagen</span>
             </div>
           </div>
           <input type="file" id="inpArchivo" accept="image/*" class="oculto" onchange="procesarArchivo(this.files[0])" />
-          <div class="campo" style="margin-top:8px; margin-bottom:0;">
+          <div id="estadoSubidaImg" style="font-size:12px; color:#4b5563; margin-top:6px; min-height:16px;"></div>
+          <div class="campo" style="margin-top:6px; margin-bottom:0;">
             <label>O pega un enlace directo de imagen (URL)</label>
             <input type="text" id="inpImgUrl" placeholder="https://ejemplo.com/foto.jpg" oninput="aplicarUrlProducto(this.value)" />
           </div>
@@ -812,7 +818,7 @@
       </div>
       <div class="modal-acciones">
         <button class="btn-sec" onclick="cerrarModal()">Cancelar</button>
-        <button class="btn-verde" onclick="guardarProducto()">Subir producto</button>
+        <button class="btn-verde" id="btnGuardarProducto" onclick="guardarProducto()">Subir producto</button>
       </div>
     </div>
   </div>
@@ -939,6 +945,7 @@
     let categoriaActiva = "Todos";
     let carrito = [];
     let imagenTemporal = "";
+    let subiendoImagen = false;
     let estiloTabActual = "claros";
     let productoLightboxActual = null;
 
@@ -1013,12 +1020,71 @@
       }
     }
 
-    function guardarConfig() {
+    async function guardarConfig() {
       try {
         localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
-        aplicarConfigVisual();
       } catch (e) {
-        alert("No se pudo guardar en memoria local (usa una imagen más ligera o enlace URL).");
+        console.warn("No se pudo guardar config en localStorage:", e);
+      }
+      aplicarConfigVisual();
+
+      try {
+        const { error } = await supabaseClient
+          .from(SUPABASE_CONFIG.tablaConfig)
+          .upsert({ id: "principal", data: config }, { onConflict: "id" });
+        if (error) console.warn("Supabase config:", error.message);
+      } catch (err) {
+        console.warn("Error sincronizando config con Supabase:", err);
+      }
+    }
+
+    async function sincronizarDesdeSupabase() {
+      try {
+        const { data: prodData, error: prodErr } = await supabaseClient
+          .from(SUPABASE_CONFIG.tablaProductos)
+          .select("*");
+
+        if (!prodErr && Array.isArray(prodData) && prodData.length > 0) {
+          productos = prodData.map(row => ({
+            id: String(row.id),
+            nombre: row.nombre || "",
+            desc: row.desc || "",
+            marca: row.marca || "FAMELCA",
+            categoria: (row.categoria || "GENERAL").toUpperCase(),
+            unidad: row.unidad || "Und",
+            precio: Number(row.precio) || 0,
+            stock: Number(row.stock) || 0,
+            activo: row.activo !== false,
+            img: row.img || ""
+          }));
+          try {
+            localStorage.setItem("mi_catalogo_db", JSON.stringify(productos));
+          } catch (e) {}
+        }
+
+        const { data: cfgData, error: cfgErr } = await supabaseClient
+          .from(SUPABASE_CONFIG.tablaConfig)
+          .select("data")
+          .eq("id", "principal")
+          .maybeSingle();
+
+        if (!cfgErr && cfgData && cfgData.data) {
+          config = { ...CONFIG_BASE, ...cfgData.data };
+          try {
+            localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
+          } catch (e) {}
+          aplicarConfigVisual();
+        }
+
+        if (!document.getElementById("vistaCatalogo").classList.contains("oculto")) {
+          renderCategorias();
+          renderCatalogo();
+        }
+        if (!document.getElementById("vistaPanel").classList.contains("oculto")) {
+          renderPanel();
+        }
+      } catch (err) {
+        console.warn("No se pudo sincronizar desde Supabase:", err);
       }
     }
 
@@ -1106,27 +1172,16 @@
       guardarConfig();
     }
 
-    function subirLogoDesdeApariencia(file) {
+    async function subirLogoDesdeApariencia(file) {
       if (!tieneControlTotal() || !file || !file.type.startsWith("image/")) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const MAX = 300;
-          let w = img.width, h = img.height;
-          if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/png");
-          document.getElementById("apLogoUrl").value = dataUrl;
-          config.logoUrl = dataUrl;
-          guardarConfig();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+      try {
+        const urlPublica = await subirArchivoAStorage(file, "logos");
+        document.getElementById("apLogoUrl").value = urlPublica;
+        config.logoUrl = urlPublica;
+        guardarConfig();
+      } catch (err) {
+        alert("No se pudo subir el logo a Supabase Storage: " + err.message);
+      }
     }
 
     function renderApariencia() {
@@ -1222,12 +1277,39 @@
 
     function cerrarModalConfig() { document.getElementById("modalConfig").classList.remove("open"); }
 
-    function persistir() {
+    function persistirLocal() {
       try {
         localStorage.setItem("mi_catalogo_db", JSON.stringify(productos));
       } catch (e) {
-        alert("Memoria del navegador llena. Usa enlaces de imagen (URL) o descarga un Respaldo JSON.");
+        console.warn("Memoria local llena:", e);
       }
+    }
+
+    async function guardarProductoEnSupabase(prod) {
+      const fila = {
+        id: prod.id,
+        nombre: prod.nombre,
+        desc: prod.desc || "",
+        marca: prod.marca || "FAMELCA",
+        categoria: (prod.categoria || "GENERAL").toUpperCase(),
+        unidad: prod.unidad || "Und",
+        precio: Number(prod.precio) || 0,
+        stock: Number(prod.stock) || 0,
+        activo: prod.activo !== false,
+        img: prod.img || ""
+      };
+      const { error } = await supabaseClient
+        .from(SUPABASE_CONFIG.tablaProductos)
+        .upsert(fila, { onConflict: "id" });
+      if (error) throw error;
+    }
+
+    async function eliminarProductoEnSupabase(id) {
+      const { error } = await supabaseClient
+        .from(SUPABASE_CONFIG.tablaProductos)
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
     }
 
     function guardarUsuariosStorage() { localStorage.setItem("mi_catalogo_usuarios", JSON.stringify(usuarios)); }
@@ -1368,35 +1450,102 @@
       if (e.dataTransfer.files.length) procesarArchivo(e.dataTransfer.files[0]);
     });
 
-    function procesarArchivo(file) {
-      if (!file || !file.type.startsWith("image/")) return alert("Selecciona una imagen válida.");
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const MAX = 800;
-          let w = img.width, h = img.height;
-          if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          imagenTemporal = canvas.toDataURL("image/jpeg", 0.9);
-          document.getElementById("inpImgUrl").value = "";
-          mostrarPreview(imagenTemporal);
+    function comprimirImagenAFile(file, maxAncho = 900, calidad = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > maxAncho) {
+              h = Math.round(h * (maxAncho / w));
+              w = maxAncho;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => {
+              if (!blob) return reject(new Error("No se pudo procesar la imagen."));
+              const nombreBase = (file.name || "producto").replace(/\.[^/.]+$/, "");
+              resolve(new File([blob], `${nombreBase}.jpg`, { type: "image/jpeg" }));
+            }, "image/jpeg", calidad);
+          };
+          img.onerror = () => reject(new Error("No se pudo leer la imagen."));
+          img.src = ev.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = () => reject(new Error("Error al abrir el archivo."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function subirArchivoAStorage(file, carpeta = "productos") {
+      const archivoOptimizado = await comprimirImagenAFile(file);
+      const slug = (archivoOptimizado.name || "img.jpg")
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "_");
+      const rutaArchivo = `${carpeta}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${slug}`;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from(SUPABASE_CONFIG.bucketFotos)
+        .upload(rutaArchivo, archivoOptimizado, {
+          cacheControl: "3600",
+          contentType: "image/jpeg",
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: pubData } = supabaseClient
+        .storage
+        .from(SUPABASE_CONFIG.bucketFotos)
+        .getPublicUrl(rutaArchivo);
+
+      if (!pubData || !pubData.publicUrl) {
+        throw new Error("No se pudo obtener la URL pública del archivo.");
+      }
+      return pubData.publicUrl;
+    }
+
+    function setEstadoSubida(texto, esError = false) {
+      const el = document.getElementById("estadoSubidaImg");
+      if (!el) return;
+      el.textContent = texto || "";
+      el.style.color = esError ? "#dc2626" : "#047857";
+    }
+
+    async function procesarArchivo(file) {
+      if (!file || !file.type.startsWith("image/")) return alert("Selecciona una imagen válida.");
+      subiendoImagen = true;
+      document.getElementById("btnGuardarProducto").disabled = true;
+      setEstadoSubida("Subiendo imagen a Supabase Storage...");
+
+      try {
+        const urlPublica = await subirArchivoAStorage(file, "productos");
+        imagenTemporal = urlPublica;
+        document.getElementById("inpImgUrl").value = urlPublica;
+        mostrarPreview(urlPublica);
+        setEstadoSubida("✓ Imagen subida y lista para guardar.");
+      } catch (err) {
+        console.error(err);
+        setEstadoSubida("Error al subir a Storage: " + (err.message || err), true);
+        alert("No se pudo subir la imagen al cubo '" + SUPABASE_CONFIG.bucketFotos + "'. Revisa las políticas del cubo en Supabase.");
+      } finally {
+        subiendoImagen = false;
+        document.getElementById("btnGuardarProducto").disabled = false;
+      }
     }
 
     function aplicarUrlProducto(url) {
       const limpio = url.trim();
       imagenTemporal = limpio;
       mostrarPreview(limpio);
+      if (limpio) setEstadoSubida("Enlace URL asignado.");
+      else setEstadoSubida("");
     }
 
     function mostrarPreview(src) {
@@ -1575,15 +1724,24 @@
       `).join("");
     }
 
-    function toggleActivo(id, estado) {
+    async function toggleActivo(id, estado) {
       if (!tieneControlTotal()) return;
       const prod = productos.find(p => p.id === id);
-      if (prod) { prod.activo = estado; persistir(); renderPanel(); }
+      if (!prod) return;
+      prod.activo = estado;
+      persistirLocal();
+      renderPanel();
+      try {
+        await guardarProductoEnSupabase(prod);
+      } catch (err) {
+        alert("Se actualizó localmente, pero hubo un error al sincronizar con Supabase: " + err.message);
+      }
     }
 
     function abrirModal(id = null) {
       if (!tieneControlTotal()) return;
       document.getElementById("inpArchivo").value = "";
+      setEstadoSubida("");
       document.getElementById("modalProducto").classList.add("open");
       if (id) {
         const p = productos.find(x => x.id === id);
@@ -1617,14 +1775,19 @@
 
     function cerrarModal() { document.getElementById("modalProducto").classList.remove("open"); }
 
-    function guardarProducto() {
+    async function guardarProducto() {
       if (!tieneControlTotal()) return;
+      if (subiendoImagen) return alert("Espera a que termine de subir la imagen.");
+
       const id = document.getElementById("editId").value;
       const nombre = document.getElementById("inpNombre").value.trim();
       if (!nombre) return alert("Escribe el nombre del producto.");
 
       const urlManual = document.getElementById("inpImgUrl").value.trim();
-      const fotoFinal = urlManual || imagenTemporal || "https://placehold.co/600x450/ffffff/111827.png?text=Sin+Foto";
+      const candidatoFoto = urlManual || imagenTemporal;
+      const fotoFinal = (candidatoFoto && candidatoFoto.startsWith("http"))
+        ? candidatoFoto
+        : (candidatoFoto || "https://placehold.co/600x450/ffffff/111827.png?text=Sin+Foto");
 
       const datos = {
         nombre,
@@ -1637,24 +1800,39 @@
         img: fotoFinal
       };
 
+      let productoGuardado;
       if (id) {
         const idx = productos.findIndex(p => p.id === id);
-        productos[idx] = { ...productos[idx], ...datos };
+        productoGuardado = { ...productos[idx], ...datos };
+        productos[idx] = productoGuardado;
       } else {
-        productos.unshift({ id: "P-" + Date.now(), ...datos, activo: true });
+        productoGuardado = { id: "P-" + Date.now(), ...datos, activo: true };
+        productos.unshift(productoGuardado);
       }
 
-      persistir();
-      cerrarModal();
+      persistirLocal();
       renderPanel();
+
+      try {
+        await guardarProductoEnSupabase(productoGuardado);
+        cerrarModal();
+      } catch (err) {
+        console.error(err);
+        alert("Se guardó en este dispositivo, pero hubo un error al guardar en Supabase: " + (err.message || err));
+      }
     }
 
-    function borrarProducto(id) {
+    async function borrarProducto(id) {
       if (!tieneControlTotal()) return;
       if (!confirm("¿Eliminar este producto?")) return;
       productos = productos.filter(p => p.id !== id);
-      persistir();
+      persistirLocal();
       renderPanel();
+      try {
+        await eliminarProductoEnSupabase(id);
+      } catch (err) {
+        alert("Se quitó localmente, pero hubo un error al borrar en Supabase: " + err.message);
+      }
     }
 
     function descargarPlantillaCSV() {
@@ -1671,13 +1849,13 @@
     function importarCSV(file) {
       if (!tieneControlTotal() || !file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = async function (e) {
         const lineas = e.target.result.split(/\r?\n/).filter(l => l.trim());
-        let agregados = 0;
+        const nuevos = [];
         for (let i = 1; i < lineas.length; i++) {
           const cols = lineas[i].split(",");
           if (!cols[0] || !cols[0].trim()) continue;
-          productos.push({
+          nuevos.push({
             id: "P-" + Date.now() + "-" + i,
             nombre: cols[0].trim(),
             marca: (cols[1] || "FAMELCA").trim(),
@@ -1689,11 +1867,18 @@
             activo: true,
             img: "https://placehold.co/600x450/ffffff/111827.png?text=" + encodeURIComponent(cols[0].trim().slice(0, 14))
           });
-          agregados++;
         }
-        persistir();
+        productos.push(...nuevos);
+        persistirLocal();
         renderPanel();
-        alert(`Se cargaron ${agregados} productos desde el CSV.`);
+        try {
+          for (const item of nuevos) {
+            await guardarProductoEnSupabase(item);
+          }
+          alert(`Se cargaron ${nuevos.length} productos desde el CSV y se sincronizaron con Supabase.`);
+        } catch (err) {
+          alert(`Se cargaron ${nuevos.length} productos localmente, pero falló parte de la sincronización con Supabase: ` + err.message);
+        }
       };
       reader.readAsText(file, "UTF-8");
     }
@@ -1716,6 +1901,7 @@
       actualizarHeader();
       cambiarVista("login");
     }
+    sincronizarDesdeSupabase();
   </script>
 </body>
 </html>
