@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAMELCA DISTRIBUIDOR FERRETERO | Catálogo & Control</title>
+  <style>
+    :root {
+      --color-principal: #ea580c;
+      --color-acento: #1e3a8a;
+      --fondo-pagina: #f3f4f6;
+      --fondo-tarjeta: #ffffff;
+      --texto-principal: #1f2937;
+      --borde-suave: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: var(--fondo-pagina); color: var(--texto-principal); min-height: 100vh; }
+
+    /* HEADER CON BOTONES DE ARRIBA */
+    header {
+      background: #fff; color: #111827; padding: 10px 18px; min-height: 62px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 25; border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .header-izq { display: flex; align-items: center; gap: 12px; }
+    .btn-menu-hamburguesa {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid #d1d5db;
+      background: #fff; color: #111827; font-size: 18px; font-weight: bold; cursor: pointer;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-img { height: 38px; max-width: 140px; object-fit: contain; border-radius: 6px; }
+    .logo-fallback {
+      background: #1e3a8a; color: #fff; font-weight: 900;
+      padding: 6px 10px; border-radius: 8px; font-size: 13px; letter-spacing: 0.4px;
+      border-bottom: 3px solid #ea580c;
+    }
+    .brand-titulo { font-weight: 800; font-size: 15px; color: #1e3a8a; }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tab-btn {
+      padding: 8px 13px; border-radius: 8px; border: 1px solid #d1d5db;
+      background: #f9fafb; color: #111827; cursor: pointer; font-weight: bold; font-size: 13px;
+    }
+    .tab-btn.activa { background: var(--color-principal); border-color: var(--color-principal); color: #fff; }
+    .icon-social-btn {
+      width: 36px; height: 36px; border-radius: 9px; border: 1px solid #d1d5db;
+      background: #fff; color: #111827; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-social-btn:hover { border-color: var(--color-acento); background: #f8fafc; }
+    .sesion-pill {
+      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: bold;
+    }
+
+    body.modo-solo-catalogo .ocultar-en-solo-catalogo { display: none !important; }
+    body.modo-solo-catalogo .barra-fija { top: 0; }
+
+    /* MENÚ LATERAL */
+    .sidebar-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 45;
+    }
+    .sidebar-bg.open { display: flex; }
+    .sidebar {
+      width: 280px; max-width: 88vw; height: 100%; background: #fff;
+      padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 6px 0 24px rgba(0,0,0,0.14);
+    }
+    .sub-box {
+      background: #fefce8; border: 1px solid #fef08a; border-radius: 12px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+    }
+    .btn-mi-catalogo {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d1d5db;
+      background: #fff; font-weight: bold; font-size: 14px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; color: #111827; margin-bottom: 4px;
+    }
+    .menu-item {
+      width: 100%; border: none; background: transparent; padding: 10px 12px;
+      border-radius: 10px; display: flex; align-items: center; gap: 12px;
+      font-size: 14px; font-weight: 600; color: #374151; cursor: pointer; text-align: left;
+    }
+    .menu-item:hover { background: #f3f4f6; }
+    .menu-item.activo { background: #fef2f2; color: #ef4444; font-weight: bold; }
+    .menu-sep { height: 1px; background: #e5e7eb; margin: 6px 0; }
+
+    /* PANTALLA INICIAL LIMPIA */
+    .login-limpia {
+      min-height: calc(100vh - 62px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px; background: #f3f4f6;
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
+      padding: 32px 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    .login-logo-wrap { display: flex; justify-content: center; align-items: center; margin-bottom: 16px; }
+    .login-logo-img { max-height: 76px; max-width: 220px; object-fit: contain; }
+    .btn-rojo-login {
+      width: 100%; padding: 12px 16px; border: none; border-radius: 10px;
+      background: #ef4444; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-rojo-login:hover { background: #dc2626; }
+
+    /* VISTA APARIENCIA */
+    .apariencia-layout {
+      display: grid; grid-template-columns: 1fr 340px; gap: 20px;
+      max-width: 1380px; margin: 0 auto; padding: 20px; align-items: start;
+    }
+    @media (max-width: 1050px) { .apariencia-layout { grid-template-columns: 1fr; } }
+    .apariencia-centro {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px;
+    }
+    .estilo-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .estilo-tab {
+      padding: 8px 14px; border-radius: 9px; border: 1px solid #e5e7eb;
+      background: #f9fafb; color: #374151; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    .estilo-tab.activa {
+      background: #fff; border-color: #111827; color: #111827; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .temas-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 14px;
+    }
+    .tema-card {
+      position: relative; border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 12px;
+      cursor: pointer; background: #fff; transition: 0.15s;
+    }
+    .tema-card:hover { transform: translateY(-2px); border-color: #9ca3af; }
+    .tema-card.actual { border-color: #16a34a; border-width: 2px; background: #f0fdf4; }
+    .badge-actual {
+      position: absolute; top: 8px; right: 8px; background: #16a34a; color: #fff;
+      font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 6px;
+    }
+    .tema-preview-box {
+      height: 82px; border-radius: 8px; padding: 8px; margin-bottom: 10px;
+      display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+    }
+    .tema-pills { display: flex; gap: 6px; }
+    .tema-pill { height: 14px; flex: 1; border-radius: 4px; }
+    .tema-nombre { font-size: 12px; font-weight: bold; color: #374151; text-align: center; }
+
+    .marca-ajustes-box {
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e7eb;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    @media (max-width: 640px) { .marca-ajustes-box { grid-template-columns: 1fr; } }
+
+    .cliente-preview-panel {
+      background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 24px; padding: 14px;
+      position: sticky; top: 82px;
+    }
+    .cliente-preview-titulo { font-weight: bold; font-size: 14px; color: #111827; margin: 0 0 10px 4px; }
+    .phone-frame {
+      background: #fff; border: 2px solid #9ca3af; border-radius: 22px; overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .phone-social-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #e5e7eb;
+      background: #fff; text-align: center; font-size: 12px; font-weight: bold;
+    }
+    .phone-social-row div { padding: 8px 4px; border-right: 1px solid #f1f5f9; }
+    .phone-header {
+      padding: 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #f1f5f9;
+    }
+    .phone-badge {
+      background: var(--color-acento); color: #fff; font-weight: 900; font-size: 11px;
+      padding: 6px 8px; border-radius: 6px;
+    }
+    .phone-search {
+      margin: 10px; padding: 7px 10px; border: 1.5px solid var(--color-principal);
+      border-radius: 8px; font-size: 12px; color: #6b7280; background: #fff;
+    }
+    .phone-cats { display: flex; gap: 6px; padding: 0 10px 10px; overflow-x: auto; }
+    .phone-cat-pill {
+      padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; white-space: nowrap;
+      border: 1px solid var(--color-principal);
+    }
+    .phone-mini-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 10px 12px;
+    }
+    .phone-prod {
+      border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; background: var(--fondo-tarjeta);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .phone-prod-img {
+      height: 58px; background: #ffffff; border-radius: 6px; border: 1px solid #f1f5f9;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .phone-btn-main {
+      background: var(--color-principal); color: #fff; border: none; border-radius: 6px;
+      padding: 5px; font-size: 11px; font-weight: bold; text-align: center;
+    }
+    .phone-btn-sec {
+      background: #fff7ed; color: var(--color-principal); border: 1px solid var(--color-principal);
+      border-radius: 6px; padding: 4px; font-size: 10px; font-weight: bold; text-align: center;
+    }
+
+    /* BARRA FIJA DEL CATÁLOGO */
+    .barra-fija {
+      position: sticky; top: 62px; z-index: 15;
+      background: var(--fondo-tarjeta); box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      border-bottom: 1px solid var(--borde-suave);
+    }
+    .buscador-bar {
+      padding: 12px 20px; border-bottom: 1px solid var(--borde-suave);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .buscador-bar input {
+      flex: 1; min-width: 220px; padding: 10px 14px;
+      border: 1.5px solid var(--color-acento); border-radius: 999px; font-size: 14px;
+    }
+    .buscador-bar select {
+      padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      background: #fff; font-size: 13px; font-weight: bold; color: #374151; cursor: pointer;
+    }
+    .categorias {
+      display: flex; gap: 10px; overflow-x: auto; padding: 12px 20px; align-items: center;
+    }
+    .cat-btn {
+      padding: 9px 18px 9px 14px; border-radius: 10px; border: 1px solid #d1d5db;
+      background: #fff; cursor: pointer; white-space: nowrap;
+      font-size: 15px; font-weight: 800; color: #1f2937;
+      display: inline-flex; align-items: center; gap: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: 0.15s;
+    }
+    .cat-btn::before {
+      content: ""; width: 7px; height: 22px; border-radius: 4px;
+      background: var(--color-principal); display: inline-block;
+    }
+    .cat-btn.activa {
+      background: var(--color-principal); color: #fff; border-color: var(--color-principal);
+    }
+    .cat-btn.activa::before { background: #fff; }
+
+    /* GRILLA PRODUCTOS + IMÁGENES NÍTIDAS + BOTÓN OJITO */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 16px; padding: 20px; max-width: 1240px; margin: auto; padding-bottom: 90px;
+    }
+    .card {
+      background: var(--fondo-tarjeta); border-radius: 12px; padding: 14px; border: 1px solid var(--borde-suave);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .img-box-producto {
+      position: relative;
+      width: 100%; height: 185px;
+      background: #ffffff;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .img-box-producto img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      filter: contrast(1.04) saturate(1.04);
+    }
+    .btn-ojito {
+      position: absolute;
+      right: 10px; bottom: 10px;
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      border: none;
+      background: var(--color-principal);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn-ojito:hover { transform: scale(1.06); opacity: 0.95; }
+
+    .marca { font-size: 11px; color: #6b7280; text-transform: uppercase; font-weight: bold; }
+    .nombre { font-size: 15px; font-weight: bold; margin: 3px 0; }
+    .desc { font-size: 12px; color: #6b7280; margin-bottom: 4px; line-height: 1.35; }
+    .precio { font-size: 17px; font-weight: bold; color: var(--color-principal); }
+    .btn-add {
+      width: 100%; padding: 9px; border: none; border-radius: 8px;
+      background: #111827; color: #fff; cursor: pointer; font-weight: bold; font-size: 13px;
+    }
+    .btn-add:hover { background: var(--color-principal); }
+
+    /* LIGHTBOX DE IMAGEN AGRANDADA */
+    .lightbox-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 60; align-items: center; justify-content: center;
+      padding: 20px; flex-direction: column; gap: 14px;
+    }
+    .lightbox-bg.open { display: flex; }
+    .lightbox-top {
+      width: 100%; max-width: 740px;
+      display: flex; justify-content: flex-end;
+    }
+    .btn-cerrar-lightbox {
+      width: 38px; height: 38px; border-radius: 9px; border: none;
+      background: var(--color-principal); color: #fff;
+      font-size: 20px; font-weight: bold; cursor: pointer;
+    }
+    .lightbox-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%; max-width: 540px;
+      max-height: 76vh;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .lightbox-card img {
+      max-width: 100%; max-height: 66vh;
+      object-fit: contain;
+      filter: contrast(1.04) saturate(1.04);
+    }
+    .lightbox-info-box {
+      background: #ffffff; color: #111827;
+      border-radius: 12px; padding: 14px 18px;
+      width: 100%; max-width: 540px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .btn-mas-info {
+      background: var(--color-principal); color: #fff; border: none;
+      border-radius: 10px; padding: 12px 24px;
+      font-size: 15px; font-weight: bold; cursor: pointer;
+      min-width: 220px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+    .btn-mas-info:hover { opacity: 0.94; }
+
+    /* PANEL INTERNO */
+    .admin-wrap { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
+    .rol-banner {
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .admin-toolbar {
+      background: #fff; padding: 14px; border-radius: 10px; border: 1px solid #e5e7eb;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .btn-verde {
+      background: #16a34a; color: #fff; border: none; padding: 9px 14px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .btn-sec {
+      background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; padding: 8px 12px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .tabla-box { background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: middle; }
+    th { background: #f9fafb; font-size: 12px; text-transform: uppercase; color: #4b5563; }
+    td img { width: 48px; height: 48px; object-fit: contain; background: #ffffff; border-radius: 6px; border: 1px solid #e5e7eb; }
+    .inactivo-texto { opacity: 0.45; }
+
+    /* Switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+      transition: .25s; border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: white; transition: .25s; border-radius: 50%;
+    }
+    input:checked + .slider { background: #16a34a; }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* CARRITO Y MODALES */
+    .drawer-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 40; justify-content: flex-end;
+    }
+    .drawer-bg.open { display: flex; }
+    .drawer {
+      background: #fff; width: 100%; max-width: 400px; height: 100%; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 13px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 26px; height: 26px; border: 1px solid #d1d5db; background: #f9fafb;
+      border-radius: 6px; cursor: pointer; font-weight: bold;
+    }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 50; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 680px; border-radius: 14px; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1; border-radius: 10px; background: #f8fafc;
+      min-height: 185px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 14px; cursor: pointer; gap: 8px;
+    }
+    .dropzone img { max-width: 100%; max-height: 135px; object-fit: contain; border-radius: 6px; }
+
+    .campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .campo label { font-size: 12px; font-weight: bold; color: #374151; }
+    .campo input, .campo textarea, .campo select {
+      width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 7px; font-size: 14px; background: #fff;
+    }
+    .modal-acciones { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+
+    .sobre-catalogo-btn {
+      flex: 1; padding: 11px 12px; border-radius: 10px;
+      border: 1.5px solid #f59e0b; background: #fffbeb; color: #1f2937;
+      font-weight: bold; font-size: 13px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .sobre-catalogo-btn.ancho { width: 100%; }
+
+    .carrito-bar {
+      position: fixed; bottom: 16px; right: 16px; background: #16a34a; color: #fff;
+      padding: 13px 20px; border-radius: 30px; font-weight: bold; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22); border: none; font-size: 14px; z-index: 15;
+    }
+    .oculto { display: none !important; }
+  </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_CONFIG = {
+    url: "https://wriyxbwvaokxxfsqtyfs.supabase.co",
+    anonKey: "sb_publishable_jm6i2ttCKPODPZFLna5jaw_TYORs36W"
+  };
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_CONFIG.url,
+    SUPABASE_CONFIG.anonKey
+  );
+</script>
+</head>
+<body>
+
+  <!-- HEADER CON BOTONES DE ARRIBA -->
+  <header class="ocultar-en-solo-catalogo">
+    <div class="header-izq">
+      <button class="btn-menu-hamburguesa" onclick="abrirSidebar()" title="Menú">☰</button>
+      <div class="brand" onclick="abrirModalSobreCatalogo()">
+        <span id="headerLogoSlot"></span>
+        <span class="brand-titulo" id="tituloEmpresaHeader">FAMELCA DISTRIBUIDOR FERRETERO</span>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn" onclick="abrirCatalogoNuevaPestana()">Catálogo ↗</button>
+      <button class="tab-btn oculto" id="tabPanel" onclick="cambiarVista('panel')">Panel Interno</button>
+      <span class="sesion-pill oculto" id="badgeUsuario"></span>
+      <button class="tab-btn" id="btnAuth" onclick="clicAuth()">Iniciar sesión</button>
+
+      <button class="icon-social-btn" onclick="abrirRedSocial('facebook')" title="Facebook" aria-label="Facebook">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2">
+          <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>
+        </svg>
+      </button>
+
+      <button class="icon-social-btn" onclick="abrirRedSocial('tiktok')" title="TikTok" aria-label="TikTok">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#111827">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MENÚ LATERAL -->
+  <div class="sidebar-bg ocultar-en-solo-catalogo" id="sidebarBg" onclick="if(event.target===this) cerrarSidebar()">
+    <aside class="sidebar">
+      <div class="sub-box">
+        <span style="font-size:22px;">👑</span>
+        <div>
+          <div style="font-size:11px; color:#6b7280;">Tu suscripción</div>
+          <div style="font-size:15px; font-weight:900; color:#111827;" id="txtSuscripcion">Anual</div>
+        </div>
+      </div>
+
+      <button class="btn-mi-catalogo" onclick="cerrarSidebar(); abrirCatalogoNuevaPestana();">
+        <span>👁️ Mi catálogo</span>
+        <span>↗</span>
+      </button>
+
+      <button class="menu-item" id="navCatalogo" onclick="cerrarSidebar(); cambiarVista('catalogo');">
+        <span>🏠</span><span>Inicio</span>
+      </button>
+      <button class="menu-item" id="navPanel" onclick="cerrarSidebar(); cambiarVista('panel');">
+        <span>📦</span><span>Panel Interno</span>
+      </button>
+      <button class="menu-item" onclick="cerrarSidebar(); abrirModalConfig('promocion');">
+        <span>🎟️</span><span>Promoción</span>
+      </button>
+      <button class="menu-item" id="navApariencia" onclick="cerrarSidebar(); cambiarVista('apariencia');">
+        <span>🎨</span><span>Apariencia</span>
+      </button>
+      <button class="menu-item" onclick="cerrarSidebar(); abrirModalConfig('redes');">
+        <span>🔗</span><span>Redes sociales</span>
+      </button>
+      <button class="menu-item" onclick="cerrarSidebar(); abrirModalConfig('whatsapp');">
+        <span>💬</span><span>Mi WhatsApp</span>
+      </button>
+      <button class="menu-item" onclick="cerrarSidebar(); abrirModalConfig('pagos');">
+        <span>💳</span><span>Métodos de pago</span>
+      </button>
+
+      <div class="menu-sep"></div>
+
+      <button class="menu-item" onclick="cerrarSidebar(); abrirModalConfig('suscripcion');">
+        <span>👑</span><span>Mi suscripción</span>
+      </button>
+      <button class="menu-item" onclick="cerrarSidebar(); abrirModalSobreCatalogo();">
+        <span>ℹ️</span><span>Sobre el catálogo</span>
+      </button>
+      <button class="menu-item" onclick="cerrarSidebar(); abrirModalConfig('sugerencias');">
+        <span>💡</span><span>Sugerencias</span>
+      </button>
+
+      <div class="menu-sep"></div>
+
+      <button class="menu-item" onclick="cerrarSidebar(); clicAuth();">
+        <span>🚪</span><span id="txtMenuAuth">Iniciar sesión</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- VISTA 1: SOLO INICIAR SESIÓN -->
+  <section id="vistaLogin" class="login-limpia ocultar-en-solo-catalogo">
+    <div class="login-card">
+      <div class="login-logo-wrap" id="loginLogoSlot"></div>
+      <h2 style="margin:0 0 16px; text-align:center; font-size:20px;">Iniciar sesión</h2>
+
+      <div class="campo">
+        <label>Usuario</label>
+        <input type="text" id="loginUsuario" placeholder="Usuario" />
+      </div>
+      <div class="campo">
+        <label>Contraseña</label>
+        <input type="password" id="loginClave" placeholder="Contraseña" onkeydown="if(event.key==='Enter') iniciarSesion()" />
+      </div>
+      <button class="btn-rojo-login" onclick="iniciarSesion()">Entrar al sistema →</button>
+    </div>
+  </section>
+
+  <!-- VISTA 2: APARIENCIA -->
+  <section id="vistaApariencia" class="oculto ocultar-en-solo-catalogo">
+    <div class="apariencia-layout">
+      <div class="apariencia-centro">
+        <div class="estilo-tabs" id="tabsEstilos">
+          <button class="estilo-tab activa" data-estilo="claros" onclick="setEstiloTab('claros')">☀️ Claros</button>
+          <button class="estilo-tab" data-estilo="oscuros" onclick="setEstiloTab('oscuros')">🌙 Oscuros</button>
+          <button class="estilo-tab" data-estilo="rellenos" onclick="setEstiloTab('rellenos')">🎨 Rellenos</button>
+          <button class="estilo-tab" data-estilo="neon" onclick="setEstiloTab('neon')">⚡ Neón</button>
+          <button class="estilo-tab" data-estilo="animados" onclick="setEstiloTab('animados')">✨ Animados</button>
+          <button class="estilo-tab" data-estilo="cyberpunk" onclick="setEstiloTab('cyberpunk')">🤖 Cyberpunk</button>
+        </div>
+
+        <div class="temas-grid" id="grillaTemas"></div>
+
+        <div class="marca-ajustes-box">
+          <div class="campo">
+            <label>Nombre de la empresa</label>
+            <input type="text" id="apNombreEmpresa" oninput="actualizarMarcaDesdeApariencia()" />
+          </div>
+          <div class="campo">
+            <label>Logo de la empresa (imagen o enlace/ruta)</label>
+            <input type="file" accept="image/*" onchange="subirLogoDesdeApariencia(this.files[0])" style="margin-bottom:6px;" />
+            <input type="text" id="apLogoUrl" placeholder="Ej. https://... o ./logo.png" oninput="actualizarMarcaDesdeApariencia()" />
+          </div>
+        </div>
+      </div>
+
+      <aside class="cliente-preview-panel">
+        <div class="cliente-preview-titulo">Así lo ve tu cliente</div>
+        <div class="phone-frame">
+          <div class="phone-social-row">
+            <div>f</div>
+            <div>◎</div>
+            <div>♪</div>
+            <div>▶</div>
+          </div>
+          <div class="phone-header">
+            <span>☰</span>
+            <span class="phone-badge" id="prevBadge">FAMELCA</span>
+            <span style="font-weight:800; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="prevNombreTienda">FAMELCA DISTRIBUIDOR FERRETERO</span>
+          </div>
+          <div class="phone-search">🔍 Buscar...</div>
+          <div class="phone-cats">
+            <span class="phone-cat-pill" id="prevCatActiva">Todos</span>
+            <span class="phone-cat-pill" style="background:#fff; color:#374151; border-color:#e5e7eb;">Herramientas</span>
+            <span class="phone-cat-pill" style="background:#fff; color:#374151; border-color:#e5e7eb;">Grifería</span>
+          </div>
+          <div class="phone-mini-grid">
+            <div class="phone-prod">
+              <div class="phone-prod-img">🛠️</div>
+              <div style="font-size:11px; font-weight:bold;">Amoladora 4.5"</div>
+              <div class="phone-btn-main" id="prevBtn1">S/ 165.00</div>
+              <div class="phone-btn-sec">Ver detalle</div>
+            </div>
+            <div class="phone-prod">
+              <div class="phone-prod-img">🔒</div>
+              <div style="font-size:11px; font-weight:bold;">Cerradura Pesada</div>
+              <div class="phone-btn-main" id="prevBtn2">S/ 49.00</div>
+              <div class="phone-btn-sec">Ver detalle</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VISTA 3: CATÁLOGO -->
+  <section id="vistaCatalogo" class="oculto">
+    <div id="bannerPromo" class="oculto" style="background:#fff7ed; border-bottom:1px solid #fed7aa; padding:8px 20px; font-size:13px; font-weight:bold; color:#9a3412; text-align:center;"></div>
+
+    <div class="barra-fija">
+      <div class="buscador-bar">
+        <input type="text" id="buscadorCatalogo" placeholder="🔍 Buscar productos, marca o detalle..." oninput="renderCatalogo()" />
+        <select id="ordenAlfabetico" onchange="renderCatalogo()">
+          <option value="az">Orden: A - Z</option>
+          <option value="za">Orden: Z - A</option>
+          <option value="precio_asc">Precio: Menor a Mayor</option>
+          <option value="precio_desc">Precio: Mayor a Menor</option>
+        </select>
+      </div>
+      <div class="categorias" id="barraCategorias"></div>
+    </div>
+
+    <main class="grid" id="grillaCatalogo"></main>
+    <button class="carrito-bar" id="btnPedido" onclick="abrirCarrito()">Ver Pedido (0) · S/ 0.00</button>
+  </section>
+
+  <!-- LIGHTBOX DE IMAGEN AGRANDADA CON BOTÓN "MÁS INFORMACIÓN" -->
+  <div class="lightbox-bg" id="lightboxBg" onclick="if(event.target===this) cerrarLightbox()">
+    <div class="lightbox-top">
+      <button class="btn-cerrar-lightbox" onclick="cerrarLightbox()" title="Cerrar">✕</button>
+    </div>
+    <div class="lightbox-card">
+      <img id="lightboxImg" src="" alt="Vista ampliada" />
+    </div>
+    <div class="lightbox-info-box oculto" id="lightboxDetalles"></div>
+    <button class="btn-mas-info" id="btnMasInfoLightbox" onclick="toggleMasInfoLightbox()">Más información</button>
+  </div>
+
+  <!-- VISTA 4: PANEL INTERNO POR ROL -->
+  <section id="vistaPanel" class="oculto ocultar-en-solo-catalogo">
+    <div class="admin-wrap">
+      <div class="rol-banner" id="bannerRol"></div>
+
+      <div class="admin-toolbar">
+        <input type="text" id="buscadorAdmin" placeholder="Filtrar productos..." oninput="renderPanel()" style="padding:8px 12px; border:1px solid #d1d5db; border-radius:8px; min-width:210px;" />
+        <div style="display:flex; flex-wrap:wrap; gap:8px;" id="accionesRol"></div>
+      </div>
+
+      <div class="tabla-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Visible</th>
+              <th id="thAcciones">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoPanel"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAJÓN LATERAL DEL PEDIDO -->
+  <div class="drawer-bg" id="drawerCarrito" onclick="if(event.target===this) cerrarCarrito()">
+    <div class="drawer">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:10px;">
+          <h3 style="margin:0;">Resumen de Pedido</h3>
+          <button class="btn-sec" onclick="cerrarCarrito()">✕</button>
+        </div>
+        <div id="listaCarrito" style="margin-top:10px;"></div>
+      </div>
+
+      <div style="border-top:1px solid #e5e7eb; padding-top:12px;">
+        <div class="campo">
+          <label>Nombre del cliente o ferretería (opcional)</label>
+          <input type="text" id="clienteNombre" placeholder="Ej. Ferretería San Martín" />
+        </div>
+        <div style="font-size:12px; color:#6b7280; margin-bottom:6px;" id="resumenPagosCarrito"></div>
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:bold; margin:8px 0;">
+          <span>Total estimado:</span>
+          <span id="totalCarrito" style="color:var(--color-principal);">S/ 0.00</span>
+        </div>
+        <button class="btn-verde" style="width:100%; padding:12px; font-size:14px;" onclick="enviarWhatsApp()">Enviar Pedido por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SOBRE EL CATÁLOGO -->
+  <div class="modal-bg" id="modalSobreCatalogo" onclick="if(event.target===this) cerrarModalSobreCatalogo()">
+    <div class="modal" style="max-width:460px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:18px; font-weight:normal;">Sobre el catálogo</h3>
+        <button style="background:var(--color-principal); color:#fff; border:none; width:34px; height:34px; border-radius:8px; font-size:18px; cursor:pointer;" onclick="cerrarModalSobreCatalogo()">✕</button>
+      </div>
+      <div id="sobreLogoSlot" style="margin:6px auto; display:flex; justify-content:center;"></div>
+      <div style="font-weight:800; font-size:17px; color:#1f2937;" id="infoNombreTienda">FAMELCA DISTRIBUIDOR FERRETERO</div>
+      <hr style="width:85%; border:none; border-top:1px solid #e5e7eb;" />
+      <div style="color:#4b5563; font-size:14px; line-height:1.45;" id="infoEsloganTienda">Distribuidor Ferretero, calidad y confianza al mejor precio.</div>
+      <hr style="width:85%; border:none; border-top:1px solid #e5e7eb;" />
+      <div style="font-weight:bold; font-size:15px; color:#374151;">Dirección y Contacto</div>
+      <div style="font-size:13px; color:#4b5563; line-height:1.45; text-transform:uppercase;" id="infoDireccionTienda">
+        AV. UNION MZ "F" LT. IF (A POCOS METROS DE LA ENTRADA A MONTE PRADO MISMA PISTA) CASTILLO GRANDE - LEONCIO PRADO - HUANUCO
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <a class="sobre-catalogo-btn" href="https://maps.google.com/?q=Castillo+Grande+Leoncio+Prado+Huanuco" target="_blank" rel="noopener noreferrer">
+          <span>📍</span><span>Google Maps</span>
+        </a>
+        <button class="sobre-catalogo-btn" onclick="abrirWhatsAppDirecto()">
+          <span>💬</span><span>Contacto</span>
+        </button>
+      </div>
+      <button class="sobre-catalogo-btn ancho" onclick="cerrarModalSobreCatalogo(); abrirModalConfig('pagos');">
+        <span>💳</span><span>Métodos de pago</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL OPCIONES DEL MENÚ LATERAL -->
+  <div class="modal-bg" id="modalConfig" onclick="if(event.target===this) cerrarModalConfig()">
+    <div class="modal" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="tituloConfig" style="margin:0;">Configuración</h3>
+        <button class="btn-sec" onclick="cerrarModalConfig()">✕</button>
+      </div>
+      <div id="contenidoConfig"></div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO / EDITAR PRODUCTO -->
+  <div class="modal-bg" id="modalProducto">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="tituloModal" style="margin:0;">Nuevo producto</h3>
+        <button class="btn-sec" onclick="cerrarModal()">✕</button>
+      </div>
+      <input type="hidden" id="editId" />
+      <div class="modal-grid">
+        <div>
+          <label style="font-size:12px; font-weight:bold; color:#374151; display:block; margin-bottom:6px;">Foto del producto</label>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('inpArchivo').click()">
+            <img id="previewImg" class="oculto" alt="Vista previa" />
+            <div id="dropTexto">
+              <div style="font-size:28px;">🖼️</div>
+              <div style="font-size:13px; color:#4b5563; margin:6px 0;">Arrastra tu imagen aquí o</div>
+              <span class="btn-sec" style="display:inline-block;">+ Agregar imagen</span>
+            </div>
+          </div>
+          <input type="file" id="inpArchivo" accept="image/*" class="oculto" onchange="procesarArchivo(this.files[0])" />
+          <div class="campo" style="margin-top:8px; margin-bottom:0;">
+            <label>O pega un enlace directo de imagen (URL)</label>
+            <input type="text" id="inpImgUrl" placeholder="https://ejemplo.com/foto.jpg" oninput="aplicarUrlProducto(this.value)" />
+          </div>
+        </div>
+        <div>
+          <div class="campo">
+            <label>Nombre del producto</label>
+            <input type="text" id="inpNombre" placeholder="Ej. Amoladora angular 4.5" />
+          </div>
+          <div class="campo">
+            <label>Descripción del producto</label>
+            <textarea id="inpDesc" rows="2" placeholder="Ej. Acero templado, uso pesado..."></textarea>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="campo">
+              <label>Marca</label>
+              <input type="text" id="inpMarca" placeholder="Ej. Vector" />
+            </div>
+            <div class="campo">
+              <label>Categoría</label>
+              <input type="text" id="inpCategoria" placeholder="Ej. HERRAMIENTAS" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+            <div class="campo">
+              <label>Precio (S/)</label>
+              <input type="number" step="0.1" id="inpPrecio" value="0" />
+            </div>
+            <div class="campo">
+              <label>Stock</label>
+              <input type="number" id="inpStock" value="10" />
+            </div>
+            <div class="campo">
+              <label>Unidad</label>
+              <input type="text" id="inpUnidad" value="Und" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-acciones">
+        <button class="btn-sec" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-verde" onclick="guardarProducto()">Subir producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GESTIÓN DE USUARIOS Y CONTRASEÑAS -->
+  <div class="modal-bg" id="modalUsuarios">
+    <div class="modal" style="max-width: 580px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Usuarios y contraseñas</h3>
+        <button class="btn-sec" onclick="cerrarModalUsuarios()">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="campo">
+          <label>Nombre visible</label>
+          <input type="text" id="usrNombre" placeholder="Ej. Carlos (Vendedor)" />
+        </div>
+        <div class="campo">
+          <label>Usuario de login</label>
+          <input type="text" id="usrLogin" placeholder="Ej. carlos1" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="campo">
+          <label>Contraseña nueva</label>
+          <input type="text" id="usrClave" placeholder="Escribe la nueva clave" />
+        </div>
+        <div class="campo">
+          <label>Rol</label>
+          <select id="usrRol">
+            <option value="vendedor">Vendedor</option>
+            <option value="gerente">Gerente</option>
+            <option value="admin">Administrador(a)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-verde" onclick="guardarUsuario()">Guardar usuario / cambiar clave</button>
+      <div class="tabla-box" style="margin-top:6px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Clave</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoUsuarios"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TEMAS = {
+      claros: [
+        { id: "famelca_naranja", nombre: "Famelca Naranja", principal: "#ea580c", acento: "#1e3a8a", fondo: "#f3f4f6", tarjeta: "#ffffff", texto: "#1f2937" },
+        { id: "acero_azul", nombre: "Acero Azul", principal: "#2563eb", acento: "#1e3a8a", fondo: "#f1f5f9", tarjeta: "#ffffff", texto: "#0f172a" },
+        { id: "obra_roja", nombre: "Obra Rojo", principal: "#dc2626", acento: "#7f1d1d", fondo: "#f9fafb", tarjeta: "#ffffff", texto: "#111827" },
+        { id: "taller_verde", nombre: "Taller Verde", principal: "#16a34a", acento: "#14532d", fondo: "#f0fdf4", tarjeta: "#ffffff", texto: "#14532d" }
+      ],
+      oscuros: [
+        { id: "noche_naranja", nombre: "Noche Naranja", principal: "#f97316", acento: "#38bdf8", fondo: "#0f172a", tarjeta: "#1e293b", texto: "#f8fafc" },
+        { id: "grafito_rojo", nombre: "Grafito Rojo", principal: "#ef4444", acento: "#f59e0b", fondo: "#111827", tarjeta: "#1f2937", texto: "#f9fafb" },
+        { id: "medianoche_azul", nombre: "Medianoche Azul", principal: "#3b82f6", acento: "#22d3ee", fondo: "#090d16", tarjeta: "#131c31", texto: "#e2e8f0" }
+      ],
+      rellenos: [
+        { id: "suave_ambar", nombre: "Ámbar Suave", principal: "#d97706", acento: "#92400e", fondo: "#fefce8", tarjeta: "#fffbeb", texto: "#451a03" },
+        { id: "suave_cielo", nombre: "Cielo Suave", principal: "#0284c7", acento: "#0369a1", fondo: "#f0f9ff", tarjeta: "#ffffff", texto: "#0c4a6e" }
+      ],
+      neon: [
+        { id: "neon_lima", nombre: "Neón Lima", principal: "#84cc16", acento: "#06b6d4", fondo: "#09090b", tarjeta: "#18181b", texto: "#fafafa" },
+        { id: "neon_fuego", nombre: "Neón Fuego", principal: "#ff5500", acento: "#00e5ff", fondo: "#050505", tarjeta: "#121212", texto: "#ffffff" }
+      ],
+      animados: [
+        { id: "dinamico_coral", nombre: "Dinámico Coral", principal: "#f43f5e", acento: "#4f46e5", fondo: "#fff1f2", tarjeta: "#ffffff", texto: "#1e1b4b" },
+        { id: "dinamico_oro", nombre: "Dinámico Oro", principal: "#eab308", acento: "#0f766e", fondo: "#fefce8", tarjeta: "#ffffff", texto: "#134e4a" }
+      ],
+      cyberpunk: [
+        { id: "cyber_cian", nombre: "Cyber Cian", principal: "#06b6d4", acento: "#ec4899", fondo: "#070b14", tarjeta: "#111827", texto: "#ecfeff" },
+        { id: "cyber_magenta", nombre: "Cyber Magenta", principal: "#e879f9", acento: "#22d3ee", fondo: "#0b0614", tarjeta: "#181028", texto: "#fae8ff" }
+      ]
+    };
+
+    const CONFIG_BASE = {
+      nombreTienda: "FAMELCA DISTRIBUIDOR FERRETERO",
+      eslogan: "Distribuidor Ferretero, calidad y confianza al mejor precio.",
+      direccion: 'AV. UNION MZ "F" LT. IF (A POCOS METROS DE LA ENTRADA A MONTE PRADO MISMA PISTA) CASTILLO GRANDE - LEONCIO PRADO - HUANUCO',
+      logoUrl: "",
+      temaId: "famelca_naranja",
+      whatsapp: "51999999999",
+      facebook: "https://facebook.com",
+      tiktok: "https://tiktok.com",
+      promocion: "",
+      metodosPago: "Efectivo, Yape / Plin y transferencia bancaria",
+      suscripcion: "Anual"
+    };
+
+    const USUARIOS_BASE = [
+      { usuario: "admin1", clave: "admin123", nombre: "Administrador(a)", rol: "admin" },
+      { usuario: "gerente1", clave: "gerente123", nombre: "Gerente", rol: "gerente" },
+      { usuario: "vendedor1", clave: "venta123", nombre: "Vendedor", rol: "vendedor" }
+    ];
+
+    const DATOS_BASE = [
+      { id: "P-1", nombre: "Manguera Reforzada Verde / Azul", desc: "Alta resistencia para riego y obra.", marca: "FAMELCA", categoria: "HERRAMIENTAS", unidad: "Rollo", precio: 95, stock: 25, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Manguera+Reforzada" },
+      { id: "P-2", nombre: "Amoladora Angular 4.5\" 850W", desc: "Ideal para corte y desbaste en obra.", marca: "Kamasa", categoria: "ELECTRICOS", unidad: "Und", precio: 165, stock: 14, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Amoladora+4.5" },
+      { id: "P-3", nombre: "Grifería Lavatorio Monocomando", desc: "Acero cromado con caño flexible.", marca: "FAMELCA", categoria: "GRIFERIA", unidad: "Und", precio: 78, stock: 18, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Griferia" },
+      { id: "P-4", nombre: "Cerradura de Sobreponer Pesada", desc: "Seguridad reforzada con 3 llaves.", marca: "Briker", categoria: "CERRADURAS", unidad: "Und", precio: 49, stock: 12, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Cerradura" }
+    ];
+
+    let config = { ...CONFIG_BASE, ...(JSON.parse(localStorage.getItem("mi_catalogo_config")) || {}) };
+    let productos = JSON.parse(localStorage.getItem("mi_catalogo_db")) || structuredClone(DATOS_BASE);
+    let usuarios = JSON.parse(localStorage.getItem("mi_catalogo_usuarios")) || structuredClone(USUARIOS_BASE);
+
+    usuarios = usuarios.map(u => {
+      if (u.rol === "admin" && (!u.nombre || u.nombre === "Administradora")) {
+        return { ...u, nombre: "Administrador(a)" };
+      }
+      return u;
+    });
+    localStorage.setItem("mi_catalogo_usuarios", JSON.stringify(usuarios));
+
+    let usuarioActual = null;
+    let categoriaActiva = "Todos";
+    let carrito = [];
+    let imagenTemporal = "";
+    let estiloTabActual = "claros";
+    let productoLightboxActual = null;
+
+    const soloCatalogo = new URLSearchParams(window.location.search).get("solo_catalogo") === "1";
+
+    function tieneControlTotal() {
+      return Boolean(usuarioActual && usuarioActual.rol === "gerente");
+    }
+
+    function etiquetaRol(rol) {
+      if (rol === "gerente") return "Gerente";
+      if (rol === "admin") return "Administrador(a)";
+      return "Vendedor";
+    }
+
+    function buscarTemaPorId(id) {
+      for (const grupo of Object.values(TEMAS)) {
+        const encontrado = grupo.find(t => t.id === id);
+        if (encontrado) return encontrado;
+      }
+      return TEMAS.claros[0];
+    }
+
+    function htmlLogo(claseImg) {
+      if (config.logoUrl) {
+        return `<img src="${config.logoUrl}" alt="Logo ${config.nombreTienda}" class="${claseImg}" />`;
+      }
+      return `<span class="logo-fallback">FAMELCA</span>`;
+    }
+
+    function aplicarConfigVisual() {
+      const tema = buscarTemaPorId(config.temaId);
+      const root = document.documentElement;
+      root.style.setProperty("--color-principal", tema.principal);
+      root.style.setProperty("--color-acento", tema.acento);
+      root.style.setProperty("--fondo-pagina", tema.fondo);
+      root.style.setProperty("--fondo-tarjeta", tema.tarjeta);
+      root.style.setProperty("--texto-principal", tema.texto);
+
+      document.getElementById("tituloEmpresaHeader").textContent = config.nombreTienda;
+      document.getElementById("headerLogoSlot").innerHTML = htmlLogo("logo-img");
+      document.getElementById("loginLogoSlot").innerHTML = htmlLogo("login-logo-img");
+      document.getElementById("sobreLogoSlot").innerHTML = htmlLogo("login-logo-img");
+
+      document.getElementById("infoNombreTienda").textContent = config.nombreTienda;
+      document.getElementById("infoEsloganTienda").textContent = config.eslogan;
+      document.getElementById("infoDireccionTienda").textContent = config.direccion;
+      document.getElementById("txtSuscripcion").textContent = config.suscripcion;
+      document.getElementById("resumenPagosCarrito").textContent = `Métodos de pago: ${config.metodosPago}`;
+
+      const prevBadge = document.getElementById("prevBadge");
+      const prevNombre = document.getElementById("prevNombreTienda");
+      const prevCat = document.getElementById("prevCatActiva");
+      const prevBtn1 = document.getElementById("prevBtn1");
+      const prevBtn2 = document.getElementById("prevBtn2");
+      if (prevBadge) {
+        prevBadge.style.background = tema.acento;
+        prevNombre.textContent = config.nombreTienda;
+        prevCat.style.background = tema.principal;
+        prevCat.style.color = "#fff";
+        prevCat.style.borderColor = tema.principal;
+        prevBtn1.style.background = tema.principal;
+        prevBtn2.style.background = tema.principal;
+      }
+
+      const banner = document.getElementById("bannerPromo");
+      if (config.promocion && config.promocion.trim()) {
+        banner.textContent = `🎉 ${config.promocion.trim()}`;
+        banner.classList.remove("oculto");
+      } else {
+        banner.classList.add("oculto");
+      }
+    }
+
+    function guardarConfig() {
+      try {
+        localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
+        aplicarConfigVisual();
+      } catch (e) {
+        alert("No se pudo guardar en memoria local (usa una imagen más ligera o enlace URL).");
+      }
+    }
+
+    function abrirLightbox(idProducto) {
+      const p = productos.find(x => x.id === idProducto);
+      if (!p) return;
+      productoLightboxActual = p;
+      document.getElementById("lightboxImg").src = p.img || "https://placehold.co/600x450/ffffff/111827.png?text=Sin+Foto";
+      const det = document.getElementById("lightboxDetalles");
+      det.classList.add("oculto");
+      det.innerHTML = `
+        <div style="font-weight:800; font-size:15px;">${p.nombre}</div>
+        <div style="font-size:12px; color:#4b5563;">Marca: <b>${p.marca}</b> · Categoría: <b>${p.categoria}</b> · Stock: <b>${p.stock} ${p.unidad}</b></div>
+        ${p.desc ? `<div style="font-size:13px; color:#374151;">${p.desc}</div>` : ""}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+          <span style="font-size:17px; font-weight:800; color:var(--color-principal);">S/ ${Number(p.precio).toFixed(2)} / ${p.unidad}</span>
+          <button class="btn-add" style="width:auto; padding:8px 14px;" onclick="agregarPedido('${p.id}'); cerrarLightbox();">+ Agregar al pedido</button>
+        </div>
+      `;
+      document.getElementById("lightboxBg").classList.add("open");
+    }
+
+    function toggleMasInfoLightbox() {
+      if (!productoLightboxActual) return;
+      document.getElementById("lightboxDetalles").classList.toggle("oculto");
+    }
+
+    function cerrarLightbox() {
+      productoLightboxActual = null;
+      document.getElementById("lightboxBg").classList.remove("open");
+    }
+
+    function actualizarHeader() {
+      const badge = document.getElementById("badgeUsuario");
+      const tabPanel = document.getElementById("tabPanel");
+      const btnAuth = document.getElementById("btnAuth");
+      const txtMenuAuth = document.getElementById("txtMenuAuth");
+
+      if (usuarioActual) {
+        badge.textContent = `${usuarioActual.nombre} (${usuarioActual.usuario})`;
+        badge.classList.remove("oculto");
+        tabPanel.classList.remove("oculto");
+        btnAuth.textContent = "Cerrar sesión";
+        txtMenuAuth.textContent = "Cerrar sesión";
+      } else {
+        badge.classList.add("oculto");
+        tabPanel.classList.add("oculto");
+        btnAuth.textContent = "Iniciar sesión";
+        txtMenuAuth.textContent = "Iniciar sesión";
+      }
+    }
+
+    function clicAuth() {
+      if (usuarioActual) {
+        usuarioActual = null;
+        localStorage.removeItem("mi_catalogo_sesion");
+        actualizarHeader();
+        cambiarVista("login");
+      } else {
+        cambiarVista("login");
+      }
+    }
+
+    function setEstiloTab(estilo) {
+      estiloTabActual = estilo;
+      document.querySelectorAll(".estilo-tab").forEach(btn => {
+        btn.classList.toggle("activa", btn.dataset.estilo === estilo);
+      });
+      renderApariencia();
+    }
+
+    function seleccionarTema(idTema) {
+      if (!tieneControlTotal()) return alert("Solo el rol Gerente puede cambiar el tema.");
+      config.temaId = idTema;
+      guardarConfig();
+      renderApariencia();
+    }
+
+    function actualizarMarcaDesdeApariencia() {
+      if (!tieneControlTotal()) return;
+      const nom = document.getElementById("apNombreEmpresa").value.trim();
+      const logo = document.getElementById("apLogoUrl").value.trim();
+      config.nombreTienda = nom || CONFIG_BASE.nombreTienda;
+      config.logoUrl = logo;
+      guardarConfig();
+    }
+
+    function subirLogoDesdeApariencia(file) {
+      if (!tieneControlTotal() || !file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const MAX = 300;
+          let w = img.width, h = img.height;
+          if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/png");
+          document.getElementById("apLogoUrl").value = dataUrl;
+          config.logoUrl = dataUrl;
+          guardarConfig();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderApariencia() {
+      const lista = TEMAS[estiloTabActual] || TEMAS.claros;
+      document.getElementById("grillaTemas").innerHTML = lista.map(t => {
+        const esActual = config.temaId === t.id;
+        return `
+          <div class="tema-card ${esActual ? "actual" : ""}" onclick="seleccionarTema('${t.id}')">
+            ${esActual ? `<span class="badge-actual">✓ Actual</span>` : ""}
+            <div class="tema-preview-box" style="background:${t.fondo}; border:1px solid #e5e7eb;">
+              <div class="tema-pills">
+                <div class="tema-pill" style="background:${t.principal};"></div>
+                <div class="tema-pill" style="background:${t.acento};"></div>
+              </div>
+            </div>
+            <div class="tema-nombre">${t.nombre}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("apNombreEmpresa").value = config.nombreTienda;
+      document.getElementById("apLogoUrl").value = config.logoUrl || "";
+      aplicarConfigVisual();
+    }
+
+    function abrirCatalogoNuevaPestana() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("solo_catalogo", "1");
+      window.open(url.toString(), "_blank", "noopener,noreferrer");
+    }
+
+    function abrirSidebar() { document.getElementById("sidebarBg").classList.add("open"); }
+    function cerrarSidebar() { document.getElementById("sidebarBg").classList.remove("open"); }
+
+    function abrirModalSobreCatalogo() {
+      aplicarConfigVisual();
+      document.getElementById("modalSobreCatalogo").classList.add("open");
+    }
+    function cerrarModalSobreCatalogo() { document.getElementById("modalSobreCatalogo").classList.remove("open"); }
+
+    function abrirRedSocial(red) {
+      const url = red === "facebook" ? config.facebook : config.tiktok;
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function abrirWhatsAppDirecto() {
+      window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent("Hola " + config.nombreTienda + ", quisiera información.")}`, "_blank");
+    }
+
+    function abrirModalConfig(seccion) {
+      const cont = document.getElementById("contenidoConfig");
+      const tit = document.getElementById("tituloConfig");
+      const puedeEditar = tieneControlTotal();
+
+      if (seccion === "promocion") {
+        tit.textContent = "Promoción activa";
+        cont.innerHTML = puedeEditar ? `
+          <div class="campo"><label>Texto de promoción (déjalo vacío para ocultar)</label>
+          <input type="text" id="cfgPromo" value="${config.promocion || ""}" /></div>
+          <button class="btn-verde" onclick="config.promocion=document.getElementById('cfgPromo').value; guardarConfig(); cerrarModalConfig();">Guardar promoción</button>
+        ` : `<p>${config.promocion || "No hay promociones activas."}</p>`;
+      } else if (seccion === "redes") {
+        tit.textContent = "Redes sociales";
+        cont.innerHTML = puedeEditar ? `
+          <div class="campo"><label>Enlace de Facebook</label><input type="text" id="cfgFb" value="${config.facebook}" /></div>
+          <div class="campo"><label>Enlace de TikTok</label><input type="text" id="cfgTk" value="${config.tiktok}" /></div>
+          <button class="btn-verde" onclick="config.facebook=document.getElementById('cfgFb').value.trim(); config.tiktok=document.getElementById('cfgTk').value.trim(); guardarConfig(); cerrarModalConfig();">Guardar redes</button>
+        ` : `<p><a href="${config.facebook}" target="_blank">Facebook</a> · <a href="${config.tiktok}" target="_blank">TikTok</a></p>`;
+      } else if (seccion === "whatsapp") {
+        tit.textContent = "WhatsApp de pedidos";
+        cont.innerHTML = puedeEditar ? `
+          <div class="campo"><label>Número con código de país (sin +)</label><input type="text" id="cfgWa" value="${config.whatsapp}" /></div>
+          <button class="btn-verde" onclick="config.whatsapp=document.getElementById('cfgWa').value.trim(); guardarConfig(); cerrarModalConfig();">Guardar WhatsApp</button>
+        ` : `<p>Número configurado: <b>+${config.whatsapp}</b></p>`;
+      } else if (seccion === "pagos") {
+        tit.textContent = "Métodos de pago";
+        cont.innerHTML = puedeEditar ? `
+          <div class="campo"><label>Detalle de métodos de pago</label><textarea id="cfgPagos" rows="3">${config.metodosPago}</textarea></div>
+          <button class="btn-verde" onclick="config.metodosPago=document.getElementById('cfgPagos').value.trim(); guardarConfig(); cerrarModalConfig();">Guardar métodos de pago</button>
+        ` : `<p>${config.metodosPago}</p>`;
+      } else if (seccion === "suscripcion") {
+        tit.textContent = "Mi suscripción";
+        cont.innerHTML = `<p>Plan actual del sistema: <b>${config.suscripcion}</b> · <b>${config.nombreTienda}</b>.</p>`;
+      } else {
+        tit.textContent = "Sugerencias";
+        cont.innerHTML = `
+          <div class="campo"><label>Escribe una sugerencia</label><textarea id="cfgSug" rows="3"></textarea></div>
+          <button class="btn-verde" onclick="alert('Sugerencia guardada.'); cerrarModalConfig();">Enviar sugerencia</button>
+        `;
+      }
+      document.getElementById("modalConfig").classList.add("open");
+    }
+
+    function cerrarModalConfig() { document.getElementById("modalConfig").classList.remove("open"); }
+
+    function persistir() {
+      try {
+        localStorage.setItem("mi_catalogo_db", JSON.stringify(productos));
+      } catch (e) {
+        alert("Memoria del navegador llena. Usa enlaces de imagen (URL) o descarga un Respaldo JSON.");
+      }
+    }
+
+    function guardarUsuariosStorage() { localStorage.setItem("mi_catalogo_usuarios", JSON.stringify(usuarios)); }
+
+    function iniciarSesion() {
+      const userInp = document.getElementById("loginUsuario").value.trim().toLowerCase();
+      const passInp = document.getElementById("loginClave").value;
+      const encontrado = usuarios.find(u => u.usuario.toLowerCase() === userInp && u.clave === passInp);
+      if (!encontrado) return alert("Usuario o contraseña incorrectos.");
+
+      const nombreVisible = encontrado.rol === "admin" && (!encontrado.nombre || encontrado.nombre === "Administradora")
+        ? "Administrador(a)"
+        : encontrado.nombre;
+
+      usuarioActual = { usuario: encontrado.usuario, nombre: nombreVisible, rol: encontrado.rol };
+      localStorage.setItem("mi_catalogo_sesion", JSON.stringify(usuarioActual));
+      document.getElementById("loginUsuario").value = "";
+      document.getElementById("loginClave").value = "";
+      actualizarHeader();
+      cambiarVista("panel");
+    }
+
+    function cambiarVista(vista) {
+      if (!soloCatalogo && vista !== "login" && !usuarioActual) vista = "login";
+
+      document.getElementById("vistaLogin").classList.toggle("oculto", vista !== "login");
+      document.getElementById("vistaApariencia").classList.toggle("oculto", vista !== "apariencia");
+      document.getElementById("vistaCatalogo").classList.toggle("oculto", vista !== "catalogo");
+      document.getElementById("vistaPanel").classList.toggle("oculto", vista !== "panel");
+
+      document.getElementById("tabPanel").classList.toggle("activa", vista === "panel");
+      document.getElementById("navCatalogo").classList.toggle("activo", vista === "catalogo");
+      document.getElementById("navPanel").classList.toggle("activo", vista === "panel");
+      document.getElementById("navApariencia").classList.toggle("activo", vista === "apariencia");
+
+      if (vista === "apariencia") renderApariencia();
+      if (vista === "catalogo") { renderCategorias(); renderCatalogo(); }
+      if (vista === "panel") { configurarPermisosPanel(); renderPanel(); }
+    }
+
+    function configurarPermisosPanel() {
+      const rol = usuarioActual.rol;
+      const banner = document.getElementById("bannerRol");
+      const acciones = document.getElementById("accionesRol");
+      const thAcciones = document.getElementById("thAcciones");
+
+      if (rol === "gerente") {
+        banner.innerHTML = `<span><b>Rol Gerente (Control total):</b> ${usuarioActual.nombre} (${usuarioActual.usuario})</span>`;
+        acciones.innerHTML = `
+          <button class="btn-sec" onclick="abrirModalUsuarios()">Usuarios y claves</button>
+          <button class="btn-sec" onclick="descargarPlantillaCSV()">Plantilla CSV</button>
+          <button class="btn-sec" onclick="document.getElementById('inpCSV').click()">Carga en lote (CSV)</button>
+          <input type="file" id="inpCSV" accept=".csv" class="oculto" onchange="importarCSV(this.files[0])" />
+          <button class="btn-sec" onclick="exportarJSON()">Respaldo JSON</button>
+          <button class="btn-verde" onclick="abrirModal()">+ Agregar producto</button>
+        `;
+        thAcciones.classList.remove("oculto");
+      } else if (rol === "admin") {
+        banner.innerHTML = `<span><b>Rol Administrador(a):</b> ${usuarioActual.nombre} (${usuarioActual.usuario})</span>`;
+        acciones.innerHTML = `
+          <button class="btn-sec" onclick="exportarJSON()">Descargar Respaldo JSON</button>
+          <button class="btn-verde" onclick="abrirCatalogoNuevaPestana()">Abrir catálogo ↗</button>
+        `;
+        thAcciones.classList.add("oculto");
+      } else {
+        banner.innerHTML = `<span><b>Rol Vendedor:</b> ${usuarioActual.nombre} (${usuarioActual.usuario})</span>`;
+        acciones.innerHTML = `<button class="btn-verde" onclick="abrirCatalogoNuevaPestana()">Abrir catálogo ↗</button>`;
+        thAcciones.classList.add("oculto");
+      }
+    }
+
+    function abrirModalUsuarios() {
+      if (!tieneControlTotal()) return;
+      renderTablaUsuarios();
+      document.getElementById("modalUsuarios").classList.add("open");
+    }
+    function cerrarModalUsuarios() { document.getElementById("modalUsuarios").classList.remove("open"); }
+
+    function cargarUsuarioEnForm(login) {
+      const u = usuarios.find(x => x.usuario === login);
+      if (!u) return;
+      document.getElementById("usrNombre").value = u.nombre;
+      document.getElementById("usrLogin").value = u.usuario;
+      document.getElementById("usrClave").value = u.clave;
+      document.getElementById("usrRol").value = u.rol;
+    }
+
+    function guardarUsuario() {
+      if (!tieneControlTotal()) return;
+      const nombre = document.getElementById("usrNombre").value.trim();
+      const usuario = document.getElementById("usrLogin").value.trim().toLowerCase();
+      const clave = document.getElementById("usrClave").value;
+      const rol = document.getElementById("usrRol").value;
+      if (!usuario || !clave) return alert("Ingresa el usuario y la contraseña.");
+
+      const idx = usuarios.findIndex(u => u.usuario.toLowerCase() === usuario);
+      const registro = { usuario, clave, nombre: nombre || etiquetaRol(rol), rol };
+      if (idx >= 0) usuarios[idx] = registro;
+      else usuarios.push(registro);
+
+      guardarUsuariosStorage();
+      document.getElementById("usrNombre").value = "";
+      document.getElementById("usrLogin").value = "";
+      document.getElementById("usrClave").value = "";
+      renderTablaUsuarios();
+    }
+
+    function eliminarUsuario(login) {
+      if (!tieneControlTotal()) return;
+      const objetivo = usuarios.find(u => u.usuario === login);
+      const otrosGerentes = usuarios.filter(u => u.rol === "gerente" && u.usuario !== login);
+      if (objetivo && objetivo.rol === "gerente" && otrosGerentes.length === 0) return alert("Debe quedar al menos un usuario Gerente.");
+      usuarios = usuarios.filter(u => u.usuario !== login);
+      guardarUsuariosStorage();
+      renderTablaUsuarios();
+    }
+
+    function renderTablaUsuarios() {
+      document.getElementById("cuerpoUsuarios").innerHTML = usuarios.map(u => `
+        <tr>
+          <td><strong>${u.usuario}</strong><br><small style="color:#6b7280;">${u.nombre}</small></td>
+          <td>${etiquetaRol(u.rol)}</td>
+          <td><code>${u.clave}</code></td>
+          <td>
+            <button class="btn-sec" onclick="cargarUsuarioEnForm('${u.usuario}')">Editar</button>
+            <button class="btn-sec" onclick="eliminarUsuario('${u.usuario}')">Quitar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) procesarArchivo(e.dataTransfer.files[0]);
+    });
+
+    function procesarArchivo(file) {
+      if (!file || !file.type.startsWith("image/")) return alert("Selecciona una imagen válida.");
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const MAX = 800;
+          let w = img.width, h = img.height;
+          if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          imagenTemporal = canvas.toDataURL("image/jpeg", 0.9);
+          document.getElementById("inpImgUrl").value = "";
+          mostrarPreview(imagenTemporal);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function aplicarUrlProducto(url) {
+      const limpio = url.trim();
+      imagenTemporal = limpio;
+      mostrarPreview(limpio);
+    }
+
+    function mostrarPreview(src) {
+      const prev = document.getElementById("previewImg");
+      const txt = document.getElementById("dropTexto");
+      if (src) {
+        prev.src = src;
+        prev.classList.remove("oculto");
+        txt.innerHTML = `<span class="btn-sec" style="display:inline-block; font-size:12px;">Cambiar imagen</span>`;
+      } else {
+        prev.classList.add("oculto");
+        txt.innerHTML = `
+          <div style="font-size:28px;">🖼️</div>
+          <div style="font-size:13px; color:#4b5563; margin:6px 0;">Arrastra tu imagen aquí o</div>
+          <span class="btn-sec" style="display:inline-block;">+ Agregar imagen</span>
+        `;
+      }
+    }
+
+    function renderCategorias() {
+      const visibles = productos.filter(p => p.activo);
+      const cats = ["Todos", ...new Set(visibles.map(p => p.categoria))].sort((a, b) => {
+        if (a === "Todos") return -1;
+        if (b === "Todos") return 1;
+        return a.localeCompare(b, "es", { sensitivity: "base" });
+      });
+      if (!cats.includes(categoriaActiva)) categoriaActiva = "Todos";
+      document.getElementById("barraCategorias").innerHTML = cats.map(c => `
+        <button class="cat-btn ${c === categoriaActiva ? "activa" : ""}" onclick="setCategoria('${c.replace(/'/g, "\\'")}')">${c}</button>
+      `).join("");
+    }
+
+    function setCategoria(cat) {
+      categoriaActiva = cat;
+      renderCategorias();
+      renderCatalogo();
+    }
+
+    function ordenarLista(lista) {
+      const modo = document.getElementById("ordenAlfabetico").value;
+      return [...lista].sort((a, b) => {
+        if (modo === "precio_asc") return a.precio - b.precio;
+        if (modo === "precio_desc") return b.precio - a.precio;
+        const cmp = a.nombre.trim().localeCompare(b.nombre.trim(), "es", { sensitivity: "base" });
+        return modo === "za" ? -cmp : cmp;
+      });
+    }
+
+    function renderCatalogo() {
+      const inp = document.getElementById("buscadorCatalogo");
+      const q = inp ? inp.value.toLowerCase().trim() : "";
+      const filtrados = productos.filter(p => {
+        if (!p.activo) return false;
+        const okCat = categoriaActiva === "Todos" || p.categoria === categoriaActiva;
+        const okTxt = p.nombre.toLowerCase().includes(q) || p.marca.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q);
+        return okCat && okTxt;
+      });
+      const lista = ordenarLista(filtrados);
+
+      document.getElementById("grillaCatalogo").innerHTML = lista.map(p => `
+        <div class="card">
+          <div class="img-box-producto">
+            <img src="${p.img || 'https://placehold.co/600x450/ffffff/111827.png?text=Sin+Foto'}" alt="${p.nombre}" />
+            <button class="btn-ojito" onclick="abrirLightbox('${p.id}')" title="Ver imagen ampliada" aria-label="Ver imagen ampliada">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <div>
+            <div class="marca">${p.marca} · Stock: ${p.stock} ${p.unidad}</div>
+            <div class="nombre">${p.nombre}</div>
+            ${p.desc ? `<div class="desc">${p.desc}</div>` : ""}
+            <div class="precio">S/ ${Number(p.precio).toFixed(2)} <span style="font-size:11px;color:#666;font-weight:normal;">/ ${p.unidad}</span></div>
+          </div>
+          <button class="btn-add" onclick="agregarPedido('${p.id}')">+ Agregar al pedido</button>
+        </div>
+      `).join("") || `<p>No hay productos disponibles.</p>`;
+    }
+
+    function agregarPedido(id) {
+      const p = productos.find(x => x.id === id);
+      const found = carrito.find(x => x.id === id);
+      if (found) found.cant++;
+      else carrito.push({ ...p, cant: 1 });
+      actualizarResumenCarrito();
+    }
+
+    function cambiarCantidad(id, delta) {
+      const idx = carrito.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      carrito[idx].cant += delta;
+      if (carrito[idx].cant <= 0) carrito.splice(idx, 1);
+      actualizarResumenCarrito();
+      renderDrawerCarrito();
+    }
+
+    function actualizarResumenCarrito() {
+      const cantTotal = carrito.reduce((s, i) => s + i.cant, 0);
+      const montoTotal = carrito.reduce((s, i) => s + (i.precio * i.cant), 0);
+      document.getElementById("btnPedido").textContent = `Ver Pedido (${cantTotal}) · S/ ${montoTotal.toFixed(2)}`;
+      document.getElementById("totalCarrito").textContent = `S/ ${montoTotal.toFixed(2)}`;
+    }
+
+    function abrirCarrito() { renderDrawerCarrito(); document.getElementById("drawerCarrito").classList.add("open"); }
+    function cerrarCarrito() { document.getElementById("drawerCarrito").classList.remove("open"); }
+
+    function renderDrawerCarrito() {
+      const cont = document.getElementById("listaCarrito");
+      if (!carrito.length) {
+        cont.innerHTML = `<p style="color:#6b7280; font-size:14px;">Tu pedido está vacío.</p>`;
+        return;
+      }
+      cont.innerHTML = carrito.map(i => `
+        <div class="cart-item">
+          <div style="flex:1;">
+            <strong>${i.nombre}</strong><br>
+            <small style="color:#6b7280;">S/ ${i.precio.toFixed(2)} c/u (${i.unidad})</small>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="cambiarCantidad('${i.id}', -1)">-</button>
+            <strong>${i.cant}</strong>
+            <button class="qty-btn" onclick="cambiarCantidad('${i.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function enviarWhatsApp() {
+      if (!carrito.length) return alert("Agrega productos antes de enviar.");
+      const cliente = document.getElementById("clienteNombre").value.trim();
+      const vendedorTag = (!soloCatalogo && usuarioActual) ? ` (Atendido por: ${usuarioActual.nombre})` : "";
+      let msg = cliente
+        ? `Hola *${config.nombreTienda}*, soy *${cliente}*${vendedorTag} y quisiera hacer el siguiente pedido:%0A%0A`
+        : `Hola *${config.nombreTienda}*${vendedorTag}, quisiera cotizar/pedir lo siguiente:%0A%0A`;
+      let total = 0;
+      carrito.forEach(i => {
+        const sub = i.precio * i.cant;
+        total += sub;
+        msg += `• ${i.cant} ${i.unidad} | ${i.nombre} = S/ ${sub.toFixed(2)}%0A`;
+      });
+      msg += `%0A*Total estimado: S/ ${total.toFixed(2)}*`;
+      window.open(`https://wa.me/${config.whatsapp}?text=${msg}`, "_blank");
+    }
+
+    function renderPanel() {
+      const puedeEditar = tieneControlTotal();
+      const q = document.getElementById("buscadorAdmin").value.toLowerCase().trim();
+      const lista = productos
+        .filter(p => p.nombre.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || p.marca.toLowerCase().includes(q))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }));
+
+      document.getElementById("cuerpoPanel").innerHTML = lista.map(p => `
+        <tr class="${p.activo ? "" : "inactivo-texto"}">
+          <td><img src="${p.img || 'https://placehold.co/100x100/ffffff/111827.png?text=Img'}" /></td>
+          <td><strong>${p.nombre}</strong><br><small style="color:#6b7280;">${p.marca}</small></td>
+          <td>${p.categoria}</td>
+          <td>S/ ${Number(p.precio).toFixed(2)}</td>
+          <td>${p.stock} ${p.unidad}</td>
+          <td>
+            ${puedeEditar ? `
+              <label class="switch">
+                <input type="checkbox" ${p.activo ? "checked" : ""} onchange="toggleActivo('${p.id}', this.checked)" />
+                <span class="slider"></span>
+              </label>
+            ` : (p.activo ? "Visible" : "Oculto")}
+          </td>
+          ${puedeEditar ? `
+            <td>
+              <button class="btn-sec" onclick="abrirModal('${p.id}')">Editar</button>
+              <button class="btn-sec" onclick="borrarProducto('${p.id}')">Borrar</button>
+            </td>
+          ` : ""}
+        </tr>
+      `).join("");
+    }
+
+    function toggleActivo(id, estado) {
+      if (!tieneControlTotal()) return;
+      const prod = productos.find(p => p.id === id);
+      if (prod) { prod.activo = estado; persistir(); renderPanel(); }
+    }
+
+    function abrirModal(id = null) {
+      if (!tieneControlTotal()) return;
+      document.getElementById("inpArchivo").value = "";
+      document.getElementById("modalProducto").classList.add("open");
+      if (id) {
+        const p = productos.find(x => x.id === id);
+        document.getElementById("tituloModal").textContent = "Editar producto";
+        document.getElementById("editId").value = p.id;
+        document.getElementById("inpNombre").value = p.nombre;
+        document.getElementById("inpDesc").value = p.desc || "";
+        document.getElementById("inpMarca").value = p.marca;
+        document.getElementById("inpCategoria").value = p.categoria;
+        document.getElementById("inpPrecio").value = p.precio;
+        document.getElementById("inpStock").value = p.stock;
+        document.getElementById("inpUnidad").value = p.unidad;
+        imagenTemporal = p.img || "";
+        document.getElementById("inpImgUrl").value = imagenTemporal.startsWith("http") ? imagenTemporal : "";
+        mostrarPreview(imagenTemporal);
+      } else {
+        document.getElementById("tituloModal").textContent = "Nuevo producto";
+        document.getElementById("editId").value = "";
+        document.getElementById("inpNombre").value = "";
+        document.getElementById("inpDesc").value = "";
+        document.getElementById("inpMarca").value = "FAMELCA";
+        document.getElementById("inpCategoria").value = "HERRAMIENTAS";
+        document.getElementById("inpPrecio").value = 0;
+        document.getElementById("inpStock").value = 10;
+        document.getElementById("inpUnidad").value = "Und";
+        document.getElementById("inpImgUrl").value = "";
+        imagenTemporal = "";
+        mostrarPreview("");
+      }
+    }
+
+    function cerrarModal() { document.getElementById("modalProducto").classList.remove("open"); }
+
+    function guardarProducto() {
+      if (!tieneControlTotal()) return;
+      const id = document.getElementById("editId").value;
+      const nombre = document.getElementById("inpNombre").value.trim();
+      if (!nombre) return alert("Escribe el nombre del producto.");
+
+      const urlManual = document.getElementById("inpImgUrl").value.trim();
+      const fotoFinal = urlManual || imagenTemporal || "https://placehold.co/600x450/ffffff/111827.png?text=Sin+Foto";
+
+      const datos = {
+        nombre,
+        desc: document.getElementById("inpDesc").value.trim(),
+        marca: document.getElementById("inpMarca").value.trim() || "FAMELCA",
+        categoria: (document.getElementById("inpCategoria").value.trim() || "GENERAL").toUpperCase(),
+        precio: parseFloat(document.getElementById("inpPrecio").value) || 0,
+        stock: parseInt(document.getElementById("inpStock").value, 10) || 0,
+        unidad: document.getElementById("inpUnidad").value.trim() || "Und",
+        img: fotoFinal
+      };
+
+      if (id) {
+        const idx = productos.findIndex(p => p.id === id);
+        productos[idx] = { ...productos[idx], ...datos };
+      } else {
+        productos.unshift({ id: "P-" + Date.now(), ...datos, activo: true });
+      }
+
+      persistir();
+      cerrarModal();
+      renderPanel();
+    }
+
+    function borrarProducto(id) {
+      if (!tieneControlTotal()) return;
+      if (!confirm("¿Eliminar este producto?")) return;
+      productos = productos.filter(p => p.id !== id);
+      persistir();
+      renderPanel();
+    }
+
+    function descargarPlantillaCSV() {
+      const csv = "nombre,marca,categoria,unidad,precio,stock,descripcion\nMartillo Una Curva,Kamasa,HERRAMIENTAS,Und,26.00,30,Mango de fibra antideslizante\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "plantilla_productos.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarCSV(file) {
+      if (!tieneControlTotal() || !file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const lineas = e.target.result.split(/\r?\n/).filter(l => l.trim());
+        let agregados = 0;
+        for (let i = 1; i < lineas.length; i++) {
+          const cols = lineas[i].split(",");
+          if (!cols[0] || !cols[0].trim()) continue;
+          productos.push({
+            id: "P-" + Date.now() + "-" + i,
+            nombre: cols[0].trim(),
+            marca: (cols[1] || "FAMELCA").trim(),
+            categoria: ((cols[2] || "GENERAL").trim()).toUpperCase(),
+            unidad: (cols[3] || "Und").trim(),
+            precio: parseFloat(cols[4]) || 0,
+            stock: parseInt(cols[5], 10) || 0,
+            desc: (cols[6] || "").trim(),
+            activo: true,
+            img: "https://placehold.co/600x450/ffffff/111827.png?text=" + encodeURIComponent(cols[0].trim().slice(0, 14))
+          });
+          agregados++;
+        }
+        persistir();
+        renderPanel();
+        alert(`Se cargaron ${agregados} productos desde el CSV.`);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(productos, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "catalogo_respaldo.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    aplicarConfigVisual();
+    if (soloCatalogo) {
+      document.body.classList.add("modo-solo-catalogo");
+      cambiarVista("catalogo");
+    } else {
+      actualizarHeader();
+      cambiarVista("login");
+    }
+  </script>
+</body>
+</html>
