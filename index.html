@@ -279,7 +279,7 @@
     .marca { font-size: 11px; color: #6b7280; text-transform: uppercase; font-weight: bold; }
     .nombre { font-size: 15px; font-weight: bold; margin: 3px 0; }
     .desc { font-size: 12px; color: #6b7280; margin-bottom: 4px; line-height: 1.35; }
-    .precio { font-size: 17px; font-weight: bold; color: var(--color-principal); }
+    .precio { font-size: 15px; font-weight: bold; color: var(--color-principal); }
     .btn-add {
       width: 100%; padding: 9px; border: none; border-radius: 8px;
       background: #111827; color: #fff; cursor: pointer; font-weight: bold; font-size: 13px;
@@ -501,7 +501,8 @@
     anonKey: "sb_publishable_jm6i2ttCKPODPZFLna5jaw_TYORs36W",
     bucketFotos: "fotos - productos",
     tablaProductos: "catalogo_productos",
-    tablaConfig: "catalogo_config"
+    tablaConfig: "catalogo_config",
+    tablaUsuarios: "usuarios_catalogo"
   };
 
   const supabaseClient = window.supabase.createClient(
@@ -670,13 +671,13 @@
             <div class="phone-prod">
               <div class="phone-prod-img">🛠️</div>
               <div style="font-size:11px; font-weight:bold;">Amoladora 4.5"</div>
-              <div class="phone-btn-main" id="prevBtn1">S/ 165.00</div>
+              <div class="phone-btn-main" id="prevBtn1">cant./caj.: 12</div>
               <div class="phone-btn-sec">Ver detalle</div>
             </div>
             <div class="phone-prod">
               <div class="phone-prod-img">🔒</div>
               <div style="font-size:11px; font-weight:bold;">Cerradura Pesada</div>
-              <div class="phone-btn-main" id="prevBtn2">S/ 49.00</div>
+              <div class="phone-btn-main" id="prevBtn2">cant./caj.: 24</div>
               <div class="phone-btn-sec">Ver detalle</div>
             </div>
           </div>
@@ -695,15 +696,15 @@
         <select id="ordenAlfabetico" onchange="renderCatalogo()">
           <option value="az">Orden: A - Z</option>
           <option value="za">Orden: Z - A</option>
-          <option value="precio_asc">Precio: Menor a Mayor</option>
-          <option value="precio_desc">Precio: Mayor a Menor</option>
+          <option value="precio_asc">cant./caj.: Menor a Mayor</option>
+          <option value="precio_desc">cant./caj.: Mayor a Menor</option>
         </select>
       </div>
       <div class="categorias" id="barraCategorias"></div>
     </div>
 
     <main class="grid" id="grillaCatalogo"></main>
-    <button class="carrito-bar" id="btnPedido" onclick="abrirCarrito()">Ver Pedido (0) · S/ 0.00</button>
+    <button class="carrito-bar" id="btnPedido" onclick="abrirCarrito()">Ver Pedido (0)</button>
   </section>
 
   <!-- LIGHTBOX DE IMAGEN AGRANDADA CON BOTÓN "MÁS INFORMACIÓN" -->
@@ -718,7 +719,7 @@
     <button class="btn-mas-info" id="btnMasInfoLightbox" onclick="toggleMasInfoLightbox()">Más información</button>
   </div>
 
-  <!-- VISTA 4: PANEL INTERNO POR ROL -->
+  <!-- VISTA 4: PANEL INTERNO -->
   <section id="vistaPanel" class="oculto ocultar-en-solo-catalogo">
     <div class="admin-wrap">
       <div class="rol-banner" id="bannerRol"></div>
@@ -735,8 +736,7 @@
               <th>Foto</th>
               <th>Producto</th>
               <th>Categoría</th>
-              <th>Precio</th>
-              <th>Stock</th>
+              <th>cant./caj.</th>
               <th>Visible</th>
               <th id="thAcciones">Acciones</th>
             </tr>
@@ -764,9 +764,9 @@
           <input type="text" id="clienteNombre" placeholder="Ej. Ferretería San Martín" />
         </div>
         <div style="font-size:12px; color:#6b7280; margin-bottom:6px;" id="resumenPagosCarrito"></div>
-        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:bold; margin:8px 0;">
-          <span>Total estimado:</span>
-          <span id="totalCarrito" style="color:var(--color-principal);">S/ 0.00</span>
+        <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:bold; margin:8px 0;">
+          <span>Total items / cajas:</span>
+          <span id="totalCarrito" style="color:var(--color-principal);">0</span>
         </div>
         <button class="btn-verde" style="width:100%; padding:12px; font-size:14px;" onclick="enviarWhatsApp()">Enviar Pedido por WhatsApp</button>
       </div>
@@ -859,14 +859,10 @@
               <input type="text" id="inpCategoria" readonly placeholder="Seleccionar categoría..." onclick="abrirModalCategoria()" style="cursor:pointer; background:#f9fafb;" />
             </div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <div class="campo">
-              <label>Precio (S/)</label>
-              <input type="number" step="0.1" id="inpPrecio" value="0" />
-            </div>
-            <div class="campo">
-              <label>Stock</label>
-              <input type="number" id="inpStock" value="10" />
+              <label>cant./caj.</label>
+              <input type="text" id="inpPrecio" value="0" placeholder="Ej. 12 o 24 und" />
             </div>
             <div class="campo">
               <label>Unidad</label>
@@ -931,11 +927,11 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="campo">
           <label>Nombre visible</label>
-          <input type="text" id="usrNombre" placeholder="Ej. Carlos (Vendedor)" />
+          <input type="text" id="usrNombre" placeholder="Ej. Pedro" />
         </div>
         <div class="campo">
           <label>Usuario de login</label>
-          <input type="text" id="usrLogin" placeholder="Ej. carlos1" />
+          <input type="text" id="usrLogin" placeholder="Ej. pedro" />
         </div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -946,9 +942,9 @@
         <div class="campo">
           <label>Rol</label>
           <select id="usrRol">
-            <option value="vendedor">Vendedor</option>
-            <option value="gerente">Gerente</option>
-            <option value="admin">Administrador(a)</option>
+            <option value="gerente">Gerente (Acceso total)</option>
+            <option value="admin">Administrador(a) (Acceso total)</option>
+            <option value="vendedor">Vendedor (Acceso total)</option>
           </select>
         </div>
       </div>
@@ -1027,16 +1023,16 @@
     };
 
     const USUARIOS_BASE = [
-      { usuario: "admin1", clave: "admin123", nombre: "Administrador(a)", rol: "admin" },
-      { usuario: "gerente1", clave: "gerente123", nombre: "Gerente", rol: "gerente" },
-      { usuario: "vendedor1", clave: "venta123", nombre: "Vendedor", rol: "vendedor" }
+      { id: "USR-ADMIN1", usuario: "admin1", clave: "admin123", nombre: "Administrador(a)", rol: "gerente" },
+      { id: "USR-GERENTE1", usuario: "gerente1", clave: "gerente123", nombre: "Gerente", rol: "gerente" },
+      { id: "USR-VENDEDOR1", usuario: "vendedor1", clave: "venta123", nombre: "Vendedor", rol: "gerente" }
     ];
 
     const DATOS_BASE = [
-      { id: "P-1", nombre: "Manguera Reforzada Verde / Azul", desc: "Alta resistencia para riego y obra.", marca: "FAMELCA", categoria: "HERRAMIENTAS", unidad: "Rollo", precio: 95, stock: 25, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Manguera+Reforzada" },
-      { id: "P-2", nombre: "Amoladora Angular 4.5\" 850W", desc: "Ideal para corte y desbaste en obra.", marca: "Kamasa", categoria: "ELECTRICOS", unidad: "Und", precio: 165, stock: 14, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Amoladora+4.5" },
-      { id: "P-3", nombre: "Grifería Lavatorio Monocomando", desc: "Acero cromado con caño flexible.", marca: "FAMELCA", categoria: "GRIFERIA", unidad: "Und", precio: 78, stock: 18, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Griferia" },
-      { id: "P-4", nombre: "Cerradura de Sobreponer Pesada", desc: "Seguridad reforzada con 3 llaves.", marca: "Briker", categoria: "CERRADURAS", unidad: "Und", precio: 49, stock: 12, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Cerradura" }
+      { id: "P-1", nombre: "Manguera Reforzada Verde / Azul", desc: "Alta resistencia para riego y obra.", marca: "FAMELCA", categoria: "HERRAMIENTAS", unidad: "Rollo", precio: "12", stock: 0, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Manguera+Reforzada" },
+      { id: "P-2", nombre: "Amoladora Angular 4.5\" 850W", desc: "Ideal para corte y desbaste en obra.", marca: "Kamasa", categoria: "ELECTRICOS", unidad: "Und", precio: "10", stock: 0, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Amoladora+4.5" },
+      { id: "P-3", nombre: "Grifería Lavatorio Monocomando", desc: "Acero cromado con caño flexible.", marca: "FAMELCA", categoria: "GRIFERIA", unidad: "Und", precio: "24", stock: 0, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Griferia" },
+      { id: "P-4", nombre: "Cerradura de Sobreponer Pesada", desc: "Seguridad reforzada con 3 llaves.", marca: "Briker", categoria: "CERRADURAS", unidad: "Und", precio: "20", stock: 0, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Cerradura" }
     ];
 
     let config = { ...CONFIG_BASE, ...(JSON.parse(localStorage.getItem("mi_catalogo_config")) || {}) };
@@ -1047,12 +1043,19 @@
     let productos = JSON.parse(localStorage.getItem("mi_catalogo_db")) || structuredClone(DATOS_BASE);
     let usuarios = JSON.parse(localStorage.getItem("mi_catalogo_usuarios")) || structuredClone(USUARIOS_BASE);
 
-    usuarios = usuarios.map(u => {
-      if (u.rol === "admin" && (!u.nombre || u.nombre === "Administradora")) {
-        return { ...u, nombre: "Administrador(a)" };
-      }
-      return u;
-    });
+    function normalizarUsuario(u) {
+      const login = String(u.usuario || "").trim().toLowerCase();
+      return {
+        id: u.id || ("USR-" + login.toUpperCase()),
+        usuario: login,
+        clave: String(u.clave || ""),
+        nombre: u.nombre || "Usuario",
+        rol: "gerente"
+      };
+    }
+
+    usuarios = usuarios.map(normalizarUsuario).filter(u => u.usuario);
+    if (!usuarios.length) usuarios = structuredClone(USUARIOS_BASE);
     localStorage.setItem("mi_catalogo_usuarios", JSON.stringify(usuarios));
 
     let usuarioActual = null;
@@ -1065,14 +1068,15 @@
 
     const soloCatalogo = new URLSearchParams(window.location.search).get("solo_catalogo") === "1";
 
+    // Todos los usuarios que inicien sesión tienen funciones totales del catálogo
     function tieneControlTotal() {
-      return Boolean(usuarioActual && usuarioActual.rol === "gerente");
+      return Boolean(usuarioActual);
     }
 
     function etiquetaRol(rol) {
-      if (rol === "gerente") return "Gerente";
       if (rol === "admin") return "Administrador(a)";
-      return "Vendedor";
+      if (rol === "vendedor") return "Vendedor";
+      return "Gerente";
     }
 
     function buscarTemaPorId(id) {
@@ -1235,6 +1239,34 @@
       }
     }
 
+    async function sincronizarUsuariosDesdeSupabase() {
+      try {
+        const { data: usrData, error: usrErr } = await supabaseClient
+          .from(SUPABASE_CONFIG.tablaUsuarios)
+          .select("*");
+
+        if (!usrErr && Array.isArray(usrData)) {
+          if (usrData.length > 0) {
+            usuarios = usrData.map(normalizarUsuario).filter(u => u.usuario);
+            guardarUsuariosStorage();
+          } else {
+            for (const baseUsr of USUARIOS_BASE) {
+              await guardarUsuarioEnSupabase(baseUsr);
+            }
+            usuarios = structuredClone(USUARIOS_BASE);
+            guardarUsuariosStorage();
+          }
+          if (!document.getElementById("modalUsuarios").classList.contains("open")) {
+            // nada extra
+          } else {
+            renderTablaUsuarios();
+          }
+        }
+      } catch (err) {
+        console.warn("No se pudo sincronizar usuarios desde Supabase:", err);
+      }
+    }
+
     async function sincronizarDesdeSupabase() {
       try {
         const { data: prodData, error: prodErr } = await supabaseClient
@@ -1249,8 +1281,8 @@
             marca: row.marca || "FAMELCA",
             categoria: (row.categoria || "GENERAL").toUpperCase(),
             unidad: row.unidad || "Und",
-            precio: Number(row.precio) || 0,
-            stock: Number(row.stock) || 0,
+            precio: row.precio !== undefined && row.precio !== null ? String(row.precio) : "0",
+            stock: 0,
             activo: row.activo !== false,
             img: row.img || ""
           }));
@@ -1276,11 +1308,14 @@
           aplicarConfigVisual();
         }
 
+        await sincronizarUsuariosDesdeSupabase();
+
         if (!document.getElementById("vistaCatalogo").classList.contains("oculto")) {
           renderCategorias();
           renderCatalogo();
         }
         if (!document.getElementById("vistaPanel").classList.contains("oculto")) {
+          configurarPermisosPanel();
           renderPanel();
         }
       } catch (err) {
@@ -1297,10 +1332,10 @@
       det.classList.add("oculto");
       det.innerHTML = `
         <div style="font-weight:800; font-size:15px;">${p.nombre}</div>
-        <div style="font-size:12px; color:#4b5563;">Marca: <b>${p.marca}</b> · Categoría: <b>${p.categoria}</b> · Stock: <b>${p.stock} ${p.unidad}</b></div>
+        <div style="font-size:12px; color:#4b5563;">Marca: <b>${p.marca}</b> · Categoría: <b>${p.categoria}</b></div>
         ${p.desc ? `<div style="font-size:13px; color:#374151;">${p.desc}</div>` : ""}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-          <span style="font-size:17px; font-weight:800; color:var(--color-principal);">S/ ${Number(p.precio).toFixed(2)} / ${p.unidad}</span>
+          <span style="font-size:16px; font-weight:800; color:var(--color-principal);">cant./caj.: ${p.precio} (${p.unidad})</span>
           <button class="btn-add" style="width:auto; padding:8px 14px;" onclick="agregarPedido('${p.id}'); cerrarLightbox();">+ Agregar al pedido</button>
         </div>
       `;
@@ -1357,7 +1392,7 @@
     }
 
     function seleccionarTema(idTema) {
-      if (!tieneControlTotal()) return alert("Solo el rol Gerente puede cambiar el tema.");
+      if (!tieneControlTotal()) return alert("Inicia sesión para cambiar el tema.");
       config.temaId = idTema;
       guardarConfig();
       renderApariencia();
@@ -1493,8 +1528,8 @@
         marca: prod.marca || "FAMELCA",
         categoria: (prod.categoria || "GENERAL").toUpperCase(),
         unidad: prod.unidad || "Und",
-        precio: Number(prod.precio) || 0,
-        stock: Number(prod.stock) || 0,
+        precio: String(prod.precio ?? "0"),
+        stock: 0,
         activo: prod.activo !== false,
         img: prod.img || ""
       };
@@ -1512,19 +1547,44 @@
       if (error) throw error;
     }
 
+    async function guardarUsuarioEnSupabase(usr) {
+      const fila = {
+        id: usr.id || ("USR-" + usr.usuario.toUpperCase()),
+        nombre: usr.nombre,
+        usuario: usr.usuario,
+        clave: usr.clave,
+        rol: "gerente",
+        actualizado_en: new Date().toISOString()
+      };
+      const { error } = await supabaseClient
+        .from(SUPABASE_CONFIG.tablaUsuarios)
+        .upsert(fila, { onConflict: "usuario" });
+      if (error) throw error;
+    }
+
+    async function eliminarUsuarioEnSupabase(login) {
+      const { error } = await supabaseClient
+        .from(SUPABASE_CONFIG.tablaUsuarios)
+        .delete()
+        .eq("usuario", login);
+      if (error) throw error;
+    }
+
     function guardarUsuariosStorage() { localStorage.setItem("mi_catalogo_usuarios", JSON.stringify(usuarios)); }
 
-    function iniciarSesion() {
+    async function iniciarSesion() {
+      await sincronizarUsuariosDesdeSupabase();
       const userInp = document.getElementById("loginUsuario").value.trim().toLowerCase();
       const passInp = document.getElementById("loginClave").value;
       const encontrado = usuarios.find(u => u.usuario.toLowerCase() === userInp && u.clave === passInp);
       if (!encontrado) return alert("Usuario o contraseña incorrectos.");
 
-      const nombreVisible = encontrado.rol === "admin" && (!encontrado.nombre || encontrado.nombre === "Administradora")
-        ? "Administrador(a)"
-        : encontrado.nombre;
-
-      usuarioActual = { usuario: encontrado.usuario, nombre: nombreVisible, rol: encontrado.rol };
+      usuarioActual = {
+        id: encontrado.id,
+        usuario: encontrado.usuario,
+        nombre: encontrado.nombre,
+        rol: "gerente"
+      };
       localStorage.setItem("mi_catalogo_sesion", JSON.stringify(usuarioActual));
       document.getElementById("loginUsuario").value = "";
       document.getElementById("loginClave").value = "";
@@ -1551,38 +1611,25 @@
     }
 
     function configurarPermisosPanel() {
-      const rol = usuarioActual.rol;
       const banner = document.getElementById("bannerRol");
       const acciones = document.getElementById("accionesRol");
       const thAcciones = document.getElementById("thAcciones");
 
-      if (rol === "gerente") {
-        banner.innerHTML = `<span><b>Rol Gerente (Control total):</b> ${usuarioActual.nombre} (${usuarioActual.usuario})</span>`;
-        acciones.innerHTML = `
-          <button class="btn-sec" onclick="abrirModalUsuarios()">Usuarios y claves</button>
-          <button class="btn-sec" onclick="descargarPlantillaCSV()">Plantilla CSV</button>
-          <button class="btn-sec" onclick="document.getElementById('inpCSV').click()">Carga en lote (CSV)</button>
-          <input type="file" id="inpCSV" accept=".csv" class="oculto" onchange="importarCSV(this.files[0])" />
-          <button class="btn-sec" onclick="exportarJSON()">Respaldo JSON</button>
-          <button class="btn-verde" onclick="abrirModal()">+ Agregar producto</button>
-        `;
-        thAcciones.classList.remove("oculto");
-      } else if (rol === "admin") {
-        banner.innerHTML = `<span><b>Rol Administrador(a):</b> ${usuarioActual.nombre} (${usuarioActual.usuario})</span>`;
-        acciones.innerHTML = `
-          <button class="btn-sec" onclick="exportarJSON()">Descargar Respaldo JSON</button>
-          <button class="btn-verde" onclick="abrirCatalogoNuevaPestana()">Abrir catálogo ↗</button>
-        `;
-        thAcciones.classList.add("oculto");
-      } else {
-        banner.innerHTML = `<span><b>Rol Vendedor:</b> ${usuarioActual.nombre} (${usuarioActual.usuario})</span>`;
-        acciones.innerHTML = `<button class="btn-verde" onclick="abrirCatalogoNuevaPestana()">Abrir catálogo ↗</button>`;
-        thAcciones.classList.add("oculto");
-      }
+      banner.innerHTML = `<span><b>Acceso total habilitado:</b> ${usuarioActual.nombre} (${usuarioActual.usuario})</span>`;
+      acciones.innerHTML = `
+        <button class="btn-sec" onclick="abrirModalUsuarios()">Usuarios y claves</button>
+        <button class="btn-sec" onclick="descargarPlantillaCSV()">Plantilla CSV</button>
+        <button class="btn-sec" onclick="document.getElementById('inpCSV').click()">Carga en lote (CSV)</button>
+        <input type="file" id="inpCSV" accept=".csv" class="oculto" onchange="importarCSV(this.files[0])" />
+        <button class="btn-sec" onclick="exportarJSON()">Respaldo JSON</button>
+        <button class="btn-verde" onclick="abrirModal()">+ Agregar producto</button>
+      `;
+      thAcciones.classList.remove("oculto");
     }
 
-    function abrirModalUsuarios() {
+    async function abrirModalUsuarios() {
       if (!tieneControlTotal()) return;
+      await sincronizarUsuariosDesdeSupabase();
       renderTablaUsuarios();
       document.getElementById("modalUsuarios").classList.add("open");
     }
@@ -1594,44 +1641,62 @@
       document.getElementById("usrNombre").value = u.nombre;
       document.getElementById("usrLogin").value = u.usuario;
       document.getElementById("usrClave").value = u.clave;
-      document.getElementById("usrRol").value = u.rol;
+      document.getElementById("usrRol").value = u.rol || "gerente";
     }
 
-    function guardarUsuario() {
+    async function guardarUsuario() {
       if (!tieneControlTotal()) return;
       const nombre = document.getElementById("usrNombre").value.trim();
       const usuario = document.getElementById("usrLogin").value.trim().toLowerCase();
       const clave = document.getElementById("usrClave").value;
-      const rol = document.getElementById("usrRol").value;
+      const rolSeleccionado = document.getElementById("usrRol").value || "gerente";
       if (!usuario || !clave) return alert("Ingresa el usuario y la contraseña.");
 
       const idx = usuarios.findIndex(u => u.usuario.toLowerCase() === usuario);
-      const registro = { usuario, clave, nombre: nombre || etiquetaRol(rol), rol };
+      const registro = {
+        id: idx >= 0 && usuarios[idx].id ? usuarios[idx].id : ("USR-" + usuario.toUpperCase() + "-" + Date.now()),
+        usuario,
+        clave,
+        nombre: nombre || etiquetaRol(rolSeleccionado),
+        rol: "gerente"
+      };
       if (idx >= 0) usuarios[idx] = registro;
       else usuarios.push(registro);
 
       guardarUsuariosStorage();
+      renderTablaUsuarios();
       document.getElementById("usrNombre").value = "";
       document.getElementById("usrLogin").value = "";
       document.getElementById("usrClave").value = "";
-      renderTablaUsuarios();
+
+      try {
+        await guardarUsuarioEnSupabase(registro);
+        await sincronizarUsuariosDesdeSupabase();
+      } catch (err) {
+        alert("Se guardó en este equipo, pero hubo un error al sincronizar con Supabase: " + (err.message || err));
+      }
     }
 
-    function eliminarUsuario(login) {
+    async function eliminarUsuario(login) {
       if (!tieneControlTotal()) return;
-      const objetivo = usuarios.find(u => u.usuario === login);
-      const otrosGerentes = usuarios.filter(u => u.rol === "gerente" && u.usuario !== login);
-      if (objetivo && objetivo.rol === "gerente" && otrosGerentes.length === 0) return alert("Debe quedar al menos un usuario Gerente.");
+      if (usuarios.length <= 1) return alert("Debe quedar al menos un usuario en el sistema.");
       usuarios = usuarios.filter(u => u.usuario !== login);
       guardarUsuariosStorage();
       renderTablaUsuarios();
+
+      try {
+        await eliminarUsuarioEnSupabase(login);
+        await sincronizarUsuariosDesdeSupabase();
+      } catch (err) {
+        alert("Se quitó en este equipo, pero hubo un error al borrar en Supabase: " + (err.message || err));
+      }
     }
 
     function renderTablaUsuarios() {
       document.getElementById("cuerpoUsuarios").innerHTML = usuarios.map(u => `
         <tr>
           <td><strong>${u.usuario}</strong><br><small style="color:#6b7280;">${u.nombre}</small></td>
-          <td>${etiquetaRol(u.rol)}</td>
+          <td>Acceso total</td>
           <td><code>${u.clave}</code></td>
           <td>
             <button class="btn-sec" onclick="cargarUsuarioEnForm('${u.usuario}')">Editar</button>
@@ -1784,11 +1849,16 @@
       renderCatalogo();
     }
 
+    function extraerNumeroPrecio(val) {
+      const num = parseFloat(String(val ?? "0").replace(/[^0-9.-]/g, ""));
+      return Number.isNaN(num) ? 0 : num;
+    }
+
     function ordenarLista(lista) {
       const modo = document.getElementById("ordenAlfabetico").value;
       return [...lista].sort((a, b) => {
-        if (modo === "precio_asc") return a.precio - b.precio;
-        if (modo === "precio_desc") return b.precio - a.precio;
+        if (modo === "precio_asc") return extraerNumeroPrecio(a.precio) - extraerNumeroPrecio(b.precio);
+        if (modo === "precio_desc") return extraerNumeroPrecio(b.precio) - extraerNumeroPrecio(a.precio);
         const cmp = a.nombre.trim().localeCompare(b.nombre.trim(), "es", { sensitivity: "base" });
         return modo === "za" ? -cmp : cmp;
       });
@@ -1817,10 +1887,10 @@
             </button>
           </div>
           <div>
-            <div class="marca">${p.marca} · Stock: ${p.stock} ${p.unidad}</div>
+            <div class="marca">${p.marca}</div>
             <div class="nombre">${p.nombre}</div>
             ${p.desc ? `<div class="desc">${p.desc}</div>` : ""}
-            <div class="precio">S/ ${Number(p.precio).toFixed(2)} <span style="font-size:11px;color:#666;font-weight:normal;">/ ${p.unidad}</span></div>
+            <div class="precio">cant./caj.: ${p.precio} <span style="font-size:11px;color:#666;font-weight:normal;">(${p.unidad})</span></div>
           </div>
           <button class="btn-add" onclick="agregarPedido('${p.id}')">+ Agregar al pedido</button>
         </div>
@@ -1829,6 +1899,7 @@
 
     function agregarPedido(id) {
       const p = productos.find(x => x.id === id);
+      if (!p) return;
       const found = carrito.find(x => x.id === id);
       if (found) found.cant++;
       else carrito.push({ ...p, cant: 1 });
@@ -1846,9 +1917,8 @@
 
     function actualizarResumenCarrito() {
       const cantTotal = carrito.reduce((s, i) => s + i.cant, 0);
-      const montoTotal = carrito.reduce((s, i) => s + (i.precio * i.cant), 0);
-      document.getElementById("btnPedido").textContent = `Ver Pedido (${cantTotal}) · S/ ${montoTotal.toFixed(2)}`;
-      document.getElementById("totalCarrito").textContent = `S/ ${montoTotal.toFixed(2)}`;
+      document.getElementById("btnPedido").textContent = `Ver Pedido (${cantTotal})`;
+      document.getElementById("totalCarrito").textContent = `${cantTotal}`;
     }
 
     function abrirCarrito() { renderDrawerCarrito(); document.getElementById("drawerCarrito").classList.add("open"); }
@@ -1864,7 +1934,7 @@
         <div class="cart-item">
           <div style="flex:1;">
             <strong>${i.nombre}</strong><br>
-            <small style="color:#6b7280;">S/ ${i.precio.toFixed(2)} c/u (${i.unidad})</small>
+            <small style="color:#6b7280;">cant./caj.: ${i.precio} (${i.unidad})</small>
           </div>
           <div class="qty-box">
             <button class="qty-btn" onclick="cambiarCantidad('${i.id}', -1)">-</button>
@@ -1882,13 +1952,12 @@
       let msg = cliente
         ? `Hola *${config.nombreTienda}*, soy *${cliente}*${vendedorTag} y quisiera hacer el siguiente pedido:%0A%0A`
         : `Hola *${config.nombreTienda}*${vendedorTag}, quisiera cotizar/pedir lo siguiente:%0A%0A`;
-      let total = 0;
+      let totalCajas = 0;
       carrito.forEach(i => {
-        const sub = i.precio * i.cant;
-        total += sub;
-        msg += `• ${i.cant} ${i.unidad} | ${i.nombre} = S/ ${sub.toFixed(2)}%0A`;
+        totalCajas += i.cant;
+        msg += `• ${i.cant} ${i.unidad} | ${i.nombre} (cant./caj.: ${i.precio})%0A`;
       });
-      msg += `%0A*Total estimado: S/ ${total.toFixed(2)}*`;
+      msg += `%0A*Total items/cajas: ${totalCajas}*`;
       window.open(`https://wa.me/${config.whatsapp}?text=${msg}`, "_blank");
     }
 
@@ -1904,8 +1973,7 @@
           <td><img src="${p.img || 'https://placehold.co/100x100/ffffff/111827.png?text=Img'}" /></td>
           <td><strong>${p.nombre}</strong><br><small style="color:#6b7280;">${p.marca}</small></td>
           <td>${p.categoria}</td>
-          <td>S/ ${Number(p.precio).toFixed(2)}</td>
-          <td>${p.stock} ${p.unidad}</td>
+          <td>${p.precio} ${p.unidad}</td>
           <td>
             ${puedeEditar ? `
               <label class="switch">
@@ -1951,8 +2019,7 @@
         document.getElementById("inpDesc").value = p.desc || "";
         document.getElementById("inpMarca").value = p.marca;
         document.getElementById("inpCategoria").value = (p.categoria || "").toUpperCase();
-        document.getElementById("inpPrecio").value = p.precio;
-        document.getElementById("inpStock").value = p.stock;
+        document.getElementById("inpPrecio").value = p.precio ?? "0";
         document.getElementById("inpUnidad").value = p.unidad;
         imagenTemporal = p.img || "";
         document.getElementById("inpImgUrl").value = imagenTemporal.startsWith("http") ? imagenTemporal : "";
@@ -1964,8 +2031,7 @@
         document.getElementById("inpDesc").value = "";
         document.getElementById("inpMarca").value = "FAMELCA";
         document.getElementById("inpCategoria").value = "HERRAMIENTAS";
-        document.getElementById("inpPrecio").value = 0;
-        document.getElementById("inpStock").value = 10;
+        document.getElementById("inpPrecio").value = "0";
         document.getElementById("inpUnidad").value = "Und";
         document.getElementById("inpImgUrl").value = "";
         imagenTemporal = "";
@@ -1998,13 +2064,15 @@
         await guardarConfig();
       }
 
+      const valorCantCaj = document.getElementById("inpPrecio").value.trim();
+
       const datos = {
         nombre,
         desc: document.getElementById("inpDesc").value.trim(),
         marca: document.getElementById("inpMarca").value.trim() || "FAMELCA",
         categoria: categoriaFinal,
-        precio: parseFloat(document.getElementById("inpPrecio").value) || 0,
-        stock: parseInt(document.getElementById("inpStock").value, 10) || 0,
+        precio: valorCantCaj !== "" ? valorCantCaj : "0",
+        stock: 0,
         unidad: document.getElementById("inpUnidad").value.trim() || "Und",
         img: fotoFinal
       };
@@ -2045,7 +2113,7 @@
     }
 
     function descargarPlantillaCSV() {
-      const csv = "nombre,marca,categoria,unidad,precio,stock,descripcion\nMartillo Una Curva,Kamasa,HERRAMIENTAS,Und,26.00,30,Mango de fibra antideslizante\n";
+      const csv = "nombre,marca,categoria,unidad,cant_caj,descripcion\nMartillo Una Curva,Kamasa,HERRAMIENTAS,Und,12,Mango de fibra antideslizante\n";
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2070,9 +2138,9 @@
             marca: (cols[1] || "FAMELCA").trim(),
             categoria: ((cols[2] || "GENERAL").trim()).toUpperCase(),
             unidad: (cols[3] || "Und").trim(),
-            precio: parseFloat(cols[4]) || 0,
-            stock: parseInt(cols[5], 10) || 0,
-            desc: (cols[6] || "").trim(),
+            precio: (cols[4] !== undefined && String(cols[4]).trim() !== "") ? String(cols[4]).trim() : "0",
+            stock: 0,
+            desc: (cols[5] || "").trim(),
             activo: true,
             img: "https://placehold.co/600x450/ffffff/111827.png?text=" + encodeURIComponent(cols[0].trim().slice(0, 14))
           });
