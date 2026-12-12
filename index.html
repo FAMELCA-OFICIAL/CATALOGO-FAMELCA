@@ -1068,7 +1068,6 @@
 
     const soloCatalogo = new URLSearchParams(window.location.search).get("solo_catalogo") === "1";
 
-    // Todos los usuarios que inicien sesión tienen funciones totales del catálogo
     function tieneControlTotal() {
       return Boolean(usuarioActual);
     }
@@ -1256,9 +1255,7 @@
             usuarios = structuredClone(USUARIOS_BASE);
             guardarUsuariosStorage();
           }
-          if (!document.getElementById("modalUsuarios").classList.contains("open")) {
-            // nada extra
-          } else {
+          if (document.getElementById("modalUsuarios").classList.contains("open")) {
             renderTablaUsuarios();
           }
         }
