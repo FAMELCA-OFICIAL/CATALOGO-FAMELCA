@@ -357,7 +357,15 @@
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: middle; }
     th { background: #f9fafb; font-size: 12px; text-transform: uppercase; color: #4b5563; }
-    td img { width: 48px; height: 48px; object-fit: contain; background: #ffffff; border-radius: 6px; border: 1px solid #e5e7eb; }
+    td img.foto-panel-thumb {
+      width: 48px; height: 48px; object-fit: contain; background: #ffffff;
+      border-radius: 6px; border: 1px solid #e5e7eb; cursor: zoom-in;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    td img.foto-panel-thumb:hover {
+      transform: scale(1.08);
+      border-color: var(--color-principal);
+    }
     .inactivo-texto { opacity: 0.45; }
 
     /* Switch */
@@ -637,12 +645,12 @@
         <div class="marca-ajustes-box">
           <div class="campo">
             <label>Nombre de la empresa</label>
-            <input type="text" id="apNombreEmpresa" oninput="actualizarMarcaDesdeApariencia()" />
+            <input type="text" id="apNombreEmpresa" onchange="actualizarMarcaDesdeApariencia()" oninput="aplicarMarcaSoloVisual()" />
           </div>
           <div class="campo">
             <label>Logo de la empresa (imagen o enlace/ruta)</label>
             <input type="file" accept="image/*" onchange="subirLogoDesdeApariencia(this.files[0])" style="margin-bottom:6px;" />
-            <input type="text" id="apLogoUrl" placeholder="Ej. https://... o ./logo.png" oninput="actualizarMarcaDesdeApariencia()" />
+            <input type="text" id="apLogoUrl" placeholder="Ej. https://... o ./logo.png" onchange="actualizarMarcaDesdeApariencia()" oninput="aplicarMarcaSoloVisual()" />
           </div>
         </div>
       </div>
@@ -707,10 +715,10 @@
     <button class="carrito-bar" id="btnPedido" onclick="abrirCarrito()">Ver Pedido (0)</button>
   </section>
 
-  <!-- LIGHTBOX DE IMAGEN AGRANDADA CON BOTÓN "MÁS INFORMACIÓN" -->
+  <!-- LIGHTBOX DE IMAGEN AGRANDADA CON BOTÓN "MÁS INFORMACIÓN" (CERRAR CON ESC O X) -->
   <div class="lightbox-bg" id="lightboxBg" onclick="if(event.target===this) cerrarLightbox()">
     <div class="lightbox-top">
-      <button class="btn-cerrar-lightbox" onclick="cerrarLightbox()" title="Cerrar">✕</button>
+      <button class="btn-cerrar-lightbox" onclick="cerrarLightbox()" title="Cerrar (Esc)">✕</button>
     </div>
     <div class="lightbox-card">
       <img id="lightboxImg" src="" alt="Vista ampliada" />
@@ -1231,10 +1239,36 @@
       try {
         const { error } = await supabaseClient
           .from(SUPABASE_CONFIG.tablaConfig)
-          .upsert({ id: "principal", data: config }, { onConflict: "id" });
-        if (error) console.warn("Supabase config:", error.message);
+          .upsert({ id: "principal", data: config, actualizado_en: new Date().toISOString() }, { onConflict: "id" });
+        if (error) {
+          console.warn("Supabase config:", error.message);
+          alert("No se pudo guardar en Supabase (catalogo_config): " + error.message);
+        }
       } catch (err) {
         console.warn("Error sincronizando config con Supabase:", err);
+      }
+    }
+
+    async function sincronizarConfigDesdeSupabase() {
+      try {
+        const { data: cfgData, error: cfgErr } = await supabaseClient
+          .from(SUPABASE_CONFIG.tablaConfig)
+          .select("data")
+          .eq("id", "principal")
+          .maybeSingle();
+
+        if (!cfgErr && cfgData && cfgData.data) {
+          config = { ...CONFIG_BASE, ...cfgData.data };
+          if (!Array.isArray(config.categorias) || !config.categorias.length) {
+            config.categorias = [...CATEGORIAS_BASE];
+          }
+          try {
+            localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
+          } catch (e) {}
+          aplicarConfigVisual();
+        }
+      } catch (err) {
+        console.warn("No se pudo cargar configuración desde Supabase:", err);
       }
     }
 
@@ -1265,6 +1299,8 @@
     }
 
     async function sincronizarDesdeSupabase() {
+      await sincronizarConfigDesdeSupabase();
+
       try {
         const { data: prodData, error: prodErr } = await supabaseClient
           .from(SUPABASE_CONFIG.tablaProductos)
@@ -1288,23 +1324,6 @@
           } catch (e) {}
         }
 
-        const { data: cfgData, error: cfgErr } = await supabaseClient
-          .from(SUPABASE_CONFIG.tablaConfig)
-          .select("data")
-          .eq("id", "principal")
-          .maybeSingle();
-
-        if (!cfgErr && cfgData && cfgData.data) {
-          config = { ...CONFIG_BASE, ...cfgData.data };
-          if (!Array.isArray(config.categorias) || !config.categorias.length) {
-            config.categorias = [...CATEGORIAS_BASE];
-          }
-          try {
-            localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
-          } catch (e) {}
-          aplicarConfigVisual();
-        }
-
         await sincronizarUsuariosDesdeSupabase();
 
         if (!document.getElementById("vistaCatalogo").classList.contains("oculto")) {
@@ -1315,12 +1334,15 @@
           configurarPermisosPanel();
           renderPanel();
         }
+        if (!document.getElementById("vistaApariencia").classList.contains("oculto")) {
+          renderApariencia();
+        }
       } catch (err) {
         console.warn("No se pudo sincronizar desde Supabase:", err);
       }
     }
 
-    function abrirLightbox(idProducto) {
+    function abrirLightbox(idProducto, desdePanel = false) {
       const p = productos.find(x => x.id === idProducto);
       if (!p) return;
       productoLightboxActual = p;
@@ -1333,7 +1355,7 @@
         ${p.desc ? `<div style="font-size:13px; color:#374151;">${p.desc}</div>` : ""}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
           <span style="font-size:16px; font-weight:800; color:var(--color-principal);">cant./caj.: ${p.precio} (${p.unidad})</span>
-          <button class="btn-add" style="width:auto; padding:8px 14px;" onclick="agregarPedido('${p.id}'); cerrarLightbox();">+ Agregar al pedido</button>
+          ${desdePanel ? "" : `<button class="btn-add" style="width:auto; padding:8px 14px;" onclick="agregarPedido('${p.id}'); cerrarLightbox();">+ Agregar al pedido</button>`}
         </div>
       `;
       document.getElementById("lightboxBg").classList.add("open");
@@ -1348,6 +1370,12 @@
       productoLightboxActual = null;
       document.getElementById("lightboxBg").classList.remove("open");
     }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.getElementById("lightboxBg").classList.contains("open")) {
+        cerrarLightbox();
+      }
+    });
 
     function actualizarHeader() {
       const badge = document.getElementById("badgeUsuario");
@@ -1388,20 +1416,28 @@
       renderApariencia();
     }
 
-    function seleccionarTema(idTema) {
+    async function seleccionarTema(idTema) {
       if (!tieneControlTotal()) return alert("Inicia sesión para cambiar el tema.");
       config.temaId = idTema;
-      guardarConfig();
+      await guardarConfig();
       renderApariencia();
     }
 
-    function actualizarMarcaDesdeApariencia() {
+    function aplicarMarcaSoloVisual() {
+      const nom = document.getElementById("apNombreEmpresa").value.trim();
+      const logo = document.getElementById("apLogoUrl").value.trim();
+      config.nombreTienda = nom || CONFIG_BASE.nombreTienda;
+      config.logoUrl = logo;
+      aplicarConfigVisual();
+    }
+
+    async function actualizarMarcaDesdeApariencia() {
       if (!tieneControlTotal()) return;
       const nom = document.getElementById("apNombreEmpresa").value.trim();
       const logo = document.getElementById("apLogoUrl").value.trim();
       config.nombreTienda = nom || CONFIG_BASE.nombreTienda;
       config.logoUrl = logo;
-      guardarConfig();
+      await guardarConfig();
     }
 
     async function subirLogoDesdeApariencia(file) {
@@ -1410,7 +1446,7 @@
         const urlPublica = await subirArchivoAStorage(file, "logos");
         document.getElementById("apLogoUrl").value = urlPublica;
         config.logoUrl = urlPublica;
-        guardarConfig();
+        await guardarConfig();
       } catch (err) {
         alert("No se pudo subir el logo a Supabase Storage: " + err.message);
       }
@@ -1460,7 +1496,35 @@
     }
 
     function abrirWhatsAppDirecto() {
-      window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent("Hola " + config.nombreTienda + ", quisiera información.")}`, "_blank");
+      const num = String(config.whatsapp || CONFIG_BASE.whatsapp).replace(/\D/g, "");
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent("Hola " + config.nombreTienda + ", quisiera información.")}`, "_blank");
+    }
+
+    async function guardarPromocionModal() {
+      config.promocion = document.getElementById("cfgPromo").value;
+      await guardarConfig();
+      cerrarModalConfig();
+    }
+
+    async function guardarRedesModal() {
+      config.facebook = document.getElementById("cfgFb").value.trim();
+      config.tiktok = document.getElementById("cfgTk").value.trim();
+      await guardarConfig();
+      cerrarModalConfig();
+    }
+
+    async function guardarWhatsappModal() {
+      const limpio = document.getElementById("cfgWa").value.replace(/\D/g, "").trim();
+      if (!limpio) return alert("Ingresa un número válido con código de país (ej. 51942283209).");
+      config.whatsapp = limpio;
+      await guardarConfig();
+      cerrarModalConfig();
+    }
+
+    async function guardarPagosModal() {
+      config.metodosPago = document.getElementById("cfgPagos").value.trim();
+      await guardarConfig();
+      cerrarModalConfig();
     }
 
     function abrirModalConfig(seccion) {
@@ -1473,26 +1537,26 @@
         cont.innerHTML = puedeEditar ? `
           <div class="campo"><label>Texto de promoción (déjalo vacío para ocultar)</label>
           <input type="text" id="cfgPromo" value="${config.promocion || ""}" /></div>
-          <button class="btn-verde" onclick="config.promocion=document.getElementById('cfgPromo').value; guardarConfig(); cerrarModalConfig();">Guardar promoción</button>
+          <button class="btn-verde" onclick="guardarPromocionModal()">Guardar promoción</button>
         ` : `<p>${config.promocion || "No hay promociones activas."}</p>`;
       } else if (seccion === "redes") {
         tit.textContent = "Redes sociales";
         cont.innerHTML = puedeEditar ? `
           <div class="campo"><label>Enlace de Facebook</label><input type="text" id="cfgFb" value="${config.facebook}" /></div>
           <div class="campo"><label>Enlace de TikTok</label><input type="text" id="cfgTk" value="${config.tiktok}" /></div>
-          <button class="btn-verde" onclick="config.facebook=document.getElementById('cfgFb').value.trim(); config.tiktok=document.getElementById('cfgTk').value.trim(); guardarConfig(); cerrarModalConfig();">Guardar redes</button>
+          <button class="btn-verde" onclick="guardarRedesModal()">Guardar redes</button>
         ` : `<p><a href="${config.facebook}" target="_blank">Facebook</a> · <a href="${config.tiktok}" target="_blank">TikTok</a></p>`;
       } else if (seccion === "whatsapp") {
         tit.textContent = "WhatsApp de pedidos";
         cont.innerHTML = puedeEditar ? `
-          <div class="campo"><label>Número con código de país (sin +)</label><input type="text" id="cfgWa" value="${config.whatsapp}" /></div>
-          <button class="btn-verde" onclick="config.whatsapp=document.getElementById('cfgWa').value.trim(); guardarConfig(); cerrarModalConfig();">Guardar WhatsApp</button>
-        ` : `<p>Número configurado: <b>+${config.whatsapp}</b></p>`;
+          <div class="campo"><label>Número con código de país (sin +)</label><input type="text" id="cfgWa" value="${String(config.whatsapp || "").replace(/\D/g, "")}" /></div>
+          <button class="btn-verde" onclick="guardarWhatsappModal()">Guardar WhatsApp</button>
+        ` : `<p>Número configurado: <b>+${String(config.whatsapp || "").replace(/\D/g, "")}</b></p>`;
       } else if (seccion === "pagos") {
         tit.textContent = "Métodos de pago";
         cont.innerHTML = puedeEditar ? `
           <div class="campo"><label>Detalle de métodos de pago</label><textarea id="cfgPagos" rows="3">${config.metodosPago}</textarea></div>
-          <button class="btn-verde" onclick="config.metodosPago=document.getElementById('cfgPagos').value.trim(); guardarConfig(); cerrarModalConfig();">Guardar métodos de pago</button>
+          <button class="btn-verde" onclick="guardarPagosModal()">Guardar métodos de pago</button>
         ` : `<p>${config.metodosPago}</p>`;
       } else if (seccion === "suscripcion") {
         tit.textContent = "Mi suscripción";
@@ -1589,8 +1653,12 @@
       cambiarVista("panel");
     }
 
-    function cambiarVista(vista) {
+    async function cambiarVista(vista) {
       if (!soloCatalogo && vista !== "login" && !usuarioActual) vista = "login";
+
+      if (vista === "catalogo" || vista === "panel" || vista === "apariencia") {
+        await sincronizarConfigDesdeSupabase();
+      }
 
       document.getElementById("vistaLogin").classList.toggle("oculto", vista !== "login");
       document.getElementById("vistaApariencia").classList.toggle("oculto", vista !== "apariencia");
@@ -1844,6 +1912,7 @@
       categoriaActiva = cat;
       renderCategorias();
       renderCatalogo();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function extraerNumeroPrecio(val) {
@@ -1942,8 +2011,10 @@
       `).join("");
     }
 
-    function enviarWhatsApp() {
+    async function enviarWhatsApp() {
       if (!carrito.length) return alert("Agrega productos antes de enviar.");
+      await sincronizarConfigDesdeSupabase();
+      const numeroDestino = String(config.whatsapp || CONFIG_BASE.whatsapp).replace(/\D/g, "");
       const cliente = document.getElementById("clienteNombre").value.trim();
       const vendedorTag = (!soloCatalogo && usuarioActual) ? ` (Atendido por: ${usuarioActual.nombre})` : "";
       let msg = cliente
@@ -1955,7 +2026,7 @@
         msg += `• ${i.cant} ${i.unidad} | ${i.nombre} (cant./caj.: ${i.precio})%0A`;
       });
       msg += `%0A*Total items/cajas: ${totalCajas}*`;
-      window.open(`https://wa.me/${config.whatsapp}?text=${msg}`, "_blank");
+      window.open(`https://wa.me/${numeroDestino}?text=${msg}`, "_blank");
     }
 
     function renderPanel() {
@@ -1967,7 +2038,15 @@
 
       document.getElementById("cuerpoPanel").innerHTML = lista.map(p => `
         <tr class="${p.activo ? "" : "inactivo-texto"}">
-          <td><img src="${p.img || 'https://placehold.co/100x100/ffffff/111827.png?text=Img'}" /></td>
+          <td>
+            <img
+              class="foto-panel-thumb"
+              src="${p.img || 'https://placehold.co/100x100/ffffff/111827.png?text=Img'}"
+              alt="${p.nombre}"
+              title="Haz clic para ver la imagen en grande"
+              onclick="abrirLightbox('${p.id}', true)"
+            />
+          </td>
           <td><strong>${p.nombre}</strong><br><small style="color:#6b7280;">${p.marca}</small></td>
           <td>${p.categoria}</td>
           <td>${p.precio} ${p.unidad}</td>
