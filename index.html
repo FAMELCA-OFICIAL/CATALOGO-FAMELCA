@@ -201,6 +201,131 @@
       border-radius: 6px; padding: 4px; font-size: 10px; font-weight: bold; text-align: center;
     }
 
+    /* CARRUSEL DE PROMOCIONES ARRIBA DEL TODO */
+    .promo-carrusel-wrap {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+    .promo-carrusel-card {
+      position: relative;
+      background: var(--fondo-tarjeta);
+      border: 1.5px solid var(--color-principal);
+      border-radius: 14px;
+      padding: 14px 48px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .promo-carrusel-card { padding: 12px 38px; }
+    }
+    .promo-slide-img-box {
+      width: 100%;
+      max-width: 440px;
+      height: 195px;
+      background: #ffffff;
+      border: 1px solid var(--borde-suave);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+    }
+    .promo-slide-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .promo-slide-texto {
+      text-align: center;
+      max-width: 680px;
+    }
+    .promo-badge {
+      display: inline-block;
+      background: var(--color-principal);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .promo-card-titulo {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+    .promo-card-desc {
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.35;
+    }
+    .promo-flecha {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .promo-flecha.prev { left: 10px; }
+    .promo-flecha.next { right: 10px; }
+    .promo-flecha:hover { background: var(--color-principal); color: #fff; border-color: var(--color-principal); }
+    .promo-dots {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .promo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: none;
+      background: #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .promo-dot.activa {
+      width: 22px;
+      background: var(--color-principal);
+    }
+
+    .promo-item-admin {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+    }
+    .promo-item-admin img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
     /* BARRA FIJA DEL CATÁLOGO */
     .barra-fija {
       position: sticky; top: 62px; z-index: 15;
@@ -711,6 +836,10 @@
       <div class="categorias" id="barraCategorias"></div>
     </div>
 
+    <div class="promo-carrusel-wrap oculto" id="carruselPromociones" onmouseenter="pausarCarruselPromo(true)" onmouseleave="pausarCarruselPromo(false)">
+      <div class="promo-carrusel-card" id="promoCarruselCard"></div>
+    </div>
+
     <main class="grid" id="grillaCatalogo"></main>
     <button class="carrito-bar" id="btnPedido" onclick="abrirCarrito()">Ver Pedido (0)</button>
   </section>
@@ -813,7 +942,7 @@
 
   <!-- MODAL OPCIONES DEL MENÚ LATERAL -->
   <div class="modal-bg" id="modalConfig" onclick="if(event.target===this) cerrarModalConfig()">
-    <div class="modal" style="max-width:520px;">
+    <div class="modal" style="max-width:540px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 id="tituloConfig" style="margin:0;">Configuración</h3>
         <button class="btn-sec" onclick="cerrarModalConfig()">✕</button>
@@ -1025,6 +1154,7 @@
       facebook: "https://facebook.com",
       tiktok: "https://tiktok.com",
       promocion: "",
+      promociones: [],
       metodosPago: "Efectivo, Yape / Plin y transferencia bancaria",
       suscripcion: "Anual",
       categorias: [...CATEGORIAS_BASE]
@@ -1043,7 +1173,29 @@
       { id: "P-4", nombre: "Cerradura de Sobreponer Pesada", desc: "Seguridad reforzada con 3 llaves.", marca: "Briker", categoria: "CERRADURAS", unidad: "Und", precio: "20", stock: 0, activo: true, img: "https://placehold.co/600x450/ffffff/111827.png?text=Cerradura" }
     ];
 
+    function normalizarPromociones(cfg) {
+      const lista = Array.isArray(cfg.promociones) ? cfg.promociones : [];
+      const limpias = lista
+        .filter(item => item && (item.titulo || item.desc || item.img))
+        .map((item, i) => ({
+          id: item.id || ("PROMO-" + (i + 1)),
+          titulo: String(item.titulo || "").trim(),
+          desc: String(item.desc || "").trim(),
+          img: String(item.img || "").trim()
+        }));
+      if (limpias.length === 0 && cfg.promocion && String(cfg.promocion).trim()) {
+        return [{
+          id: "PROMO-LEGACY",
+          titulo: String(cfg.promocion).trim(),
+          desc: "",
+          img: ""
+        }];
+      }
+      return limpias;
+    }
+
     let config = { ...CONFIG_BASE, ...(JSON.parse(localStorage.getItem("mi_catalogo_config")) || {}) };
+    config.promociones = normalizarPromociones(config);
     if (!Array.isArray(config.categorias) || !config.categorias.length) {
       config.categorias = [...CATEGORIAS_BASE];
     }
@@ -1070,9 +1222,12 @@
     let categoriaActiva = "Todos";
     let carrito = [];
     let imagenTemporal = "";
+    let promoImagenTemporal = "";
     let subiendoImagen = false;
     let estiloTabActual = "claros";
     let productoLightboxActual = null;
+    let indicePromoActual = 0;
+    let carruselPausado = false;
 
     const soloCatalogo = new URLSearchParams(window.location.search).get("solo_catalogo") === "1";
 
@@ -1184,6 +1339,87 @@
       return `<span class="logo-fallback">FAMELCA</span>`;
     }
 
+    function pausarCarruselPromo(estado) {
+      carruselPausado = Boolean(estado);
+    }
+
+    function moverCarruselPromo(delta) {
+      const promos = normalizarPromociones(config);
+      if (!promos.length) return;
+      indicePromoActual = (indicePromoActual + delta + promos.length) % promos.length;
+      renderPromocionesCatalogo();
+    }
+
+    function irAPromo(idx) {
+      const promos = normalizarPromociones(config);
+      if (!promos.length) return;
+      indicePromoActual = Math.max(0, Math.min(idx, promos.length - 1));
+      renderPromocionesCatalogo();
+    }
+
+    setInterval(() => {
+      if (carruselPausado) return;
+      if (document.getElementById("vistaCatalogo").classList.contains("oculto")) return;
+      const promos = normalizarPromociones(config);
+      if (promos.length > 1) {
+        indicePromoActual = (indicePromoActual + 1) % promos.length;
+        renderPromocionesCatalogo();
+      }
+    }, 4500);
+
+    function renderPromocionesCatalogo() {
+      const promos = normalizarPromociones(config);
+      config.promociones = promos;
+
+      const banner = document.getElementById("bannerPromo");
+      const wrap = document.getElementById("carruselPromociones");
+      const card = document.getElementById("promoCarruselCard");
+
+      if (!promos.length) {
+        banner.classList.add("oculto");
+        wrap.classList.add("oculto");
+        card.innerHTML = "";
+        return;
+      }
+
+      if (indicePromoActual >= promos.length) indicePromoActual = 0;
+      const actual = promos[indicePromoActual];
+
+      if (actual.titulo || actual.desc) {
+        banner.textContent = `🎉 ${actual.titulo || actual.desc}`;
+        banner.classList.remove("oculto");
+      } else {
+        banner.classList.add("oculto");
+      }
+
+      const safeUrl = (actual.img || "").replace(/'/g, "\\'");
+      const safeTit = (actual.titulo || "Promoción").replace(/'/g, "\\'");
+      const safeDesc = (actual.desc || "").replace(/'/g, "\\'");
+
+      card.innerHTML = `
+        ${promos.length > 1 ? `
+          <button type="button" class="promo-flecha prev" onclick="moverCarruselPromo(-1)" title="Promoción anterior">‹</button>
+          <button type="button" class="promo-flecha next" onclick="moverCarruselPromo(1)" title="Siguiente promoción">›</button>
+        ` : ""}
+        ${actual.img ? `
+          <div class="promo-slide-img-box" onclick="abrirImagenDirecta('${safeUrl}', '${safeTit}', '${safeDesc}')">
+            <img src="${actual.img}" alt="${actual.titulo || "Promoción"}" />
+          </div>
+        ` : ""}
+        <div class="promo-slide-texto">
+          <span class="promo-badge">Promoción ${promos.length > 1 ? `${indicePromoActual + 1} de ${promos.length}` : ""}</span>
+          ${actual.titulo ? `<div class="promo-card-titulo">${actual.titulo}</div>` : ""}
+          ${actual.desc ? `<div class="promo-card-desc">${actual.desc}</div>` : ""}
+        </div>
+        ${promos.length > 1 ? `
+          <div class="promo-dots">
+            ${promos.map((_, i) => `<button type="button" class="promo-dot ${i === indicePromoActual ? "activa" : ""}" onclick="irAPromo(${i})" aria-label="Promoción ${i + 1}"></button>`).join("")}
+          </div>
+        ` : ""}
+      `;
+      wrap.classList.remove("oculto");
+    }
+
     function aplicarConfigVisual() {
       const tema = buscarTemaPorId(config.temaId);
       const root = document.documentElement;
@@ -1219,16 +1455,13 @@
         prevBtn2.style.background = tema.principal;
       }
 
-      const banner = document.getElementById("bannerPromo");
-      if (config.promocion && config.promocion.trim()) {
-        banner.textContent = `🎉 ${config.promocion.trim()}`;
-        banner.classList.remove("oculto");
-      } else {
-        banner.classList.add("oculto");
-      }
+      renderPromocionesCatalogo();
     }
 
     async function guardarConfig() {
+      config.promociones = normalizarPromociones(config);
+      config.promocion = config.promociones.map(p => p.titulo || p.desc).filter(Boolean).join(" · ");
+
       try {
         localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
       } catch (e) {
@@ -1239,7 +1472,7 @@
       try {
         const { error } = await supabaseClient
           .from(SUPABASE_CONFIG.tablaConfig)
-          .upsert({ id: "principal", data: config, actualizado_en: new Date().toISOString() }, { onConflict: "id" });
+          .upsert({ id: "principal", data: config }, { onConflict: "id" });
         if (error) {
           console.warn("Supabase config:", error.message);
           alert("No se pudo guardar en Supabase (catalogo_config): " + error.message);
@@ -1259,6 +1492,7 @@
 
         if (!cfgErr && cfgData && cfgData.data) {
           config = { ...CONFIG_BASE, ...cfgData.data };
+          config.promociones = normalizarPromociones(config);
           if (!Array.isArray(config.categorias) || !config.categorias.length) {
             config.categorias = [...CATEGORIAS_BASE];
           }
@@ -1266,6 +1500,9 @@
             localStorage.setItem("mi_catalogo_config", JSON.stringify(config));
           } catch (e) {}
           aplicarConfigVisual();
+          if (document.getElementById("modalConfig").classList.contains("open") && document.getElementById("listaPromosAdmin")) {
+            renderListaPromosAdmin();
+          }
         }
       } catch (err) {
         console.warn("No se pudo cargar configuración desde Supabase:", err);
@@ -1302,15 +1539,34 @@
       await sincronizarConfigDesdeSupabase();
 
       try {
-        const { data: prodData, error: prodErr } = await supabaseClient
-          .from(SUPABASE_CONFIG.tablaProductos)
-          .select("*");
+        let todosLosProductos = [];
+        let inicio = 0;
+        const paso = 1000;
+        let hayMas = true;
 
-        if (!prodErr && Array.isArray(prodData) && prodData.length > 0) {
-          productos = prodData.map(row => ({
+        while (hayMas) {
+          const { data: lote, error: prodErr } = await supabaseClient
+            .from(SUPABASE_CONFIG.tablaProductos)
+            .select("*")
+            .order("nombre", { ascending: true })
+            .range(inicio, inicio + paso - 1);
+
+          if (prodErr) throw prodErr;
+
+          if (lote && lote.length > 0) {
+            todosLosProductos = todosLosProductos.concat(lote);
+            inicio += paso;
+            if (lote.length < paso) hayMas = false;
+          } else {
+            hayMas = false;
+          }
+        }
+
+        if (todosLosProductos.length > 0) {
+          productos = todosLosProductos.map(row => ({
             id: String(row.id),
             nombre: row.nombre || "",
-            desc: row.desc || "",
+            desc: row.desc || row.descripcion || "",
             marca: row.marca || "FAMELCA",
             categoria: (row.categoria || "GENERAL").toUpperCase(),
             unidad: row.unidad || "Und",
@@ -1342,6 +1598,38 @@
       }
     }
 
+    function suscribirCambiosEnVivo() {
+      try {
+        supabaseClient
+          .channel("cambios-catalogo-famelca")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: SUPABASE_CONFIG.tablaConfig },
+            () => { sincronizarConfigDesdeSupabase(); }
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: SUPABASE_CONFIG.tablaProductos },
+            () => { sincronizarDesdeSupabase(); }
+          )
+          .subscribe();
+      } catch (e) {
+        console.warn("Realtime no disponible:", e);
+      }
+    }
+
+    function abrirImagenDirecta(url, titulo = "Promoción", desc = "") {
+      productoLightboxActual = null;
+      document.getElementById("lightboxImg").src = url || "https://placehold.co/600x450/ffffff/111827.png?text=Sin+Foto";
+      const det = document.getElementById("lightboxDetalles");
+      det.classList.add("oculto");
+      det.innerHTML = `
+        <div style="font-weight:800; font-size:15px;">${titulo}</div>
+        ${desc ? `<div style="font-size:13px; color:#374151;">${desc}</div>` : ""}
+      `;
+      document.getElementById("lightboxBg").classList.add("open");
+    }
+
     function abrirLightbox(idProducto, desdePanel = false) {
       const p = productos.find(x => x.id === idProducto);
       if (!p) return;
@@ -1362,8 +1650,9 @@
     }
 
     function toggleMasInfoLightbox() {
-      if (!productoLightboxActual) return;
-      document.getElementById("lightboxDetalles").classList.toggle("oculto");
+      const det = document.getElementById("lightboxDetalles");
+      if (!det.innerHTML.trim()) return;
+      det.classList.toggle("oculto");
     }
 
     function cerrarLightbox() {
@@ -1500,10 +1789,83 @@
       window.open(`https://wa.me/${num}?text=${encodeURIComponent("Hola " + config.nombreTienda + ", quisiera información.")}`, "_blank");
     }
 
-    async function guardarPromocionModal() {
-      config.promocion = document.getElementById("cfgPromo").value;
+    async function subirFotoPromoModal(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const estado = document.getElementById("promoEstadoImg");
+      try {
+        if (estado) estado.textContent = "Subiendo foto de promoción...";
+        const url = await subirArchivoAStorage(file, "promociones");
+        promoImagenTemporal = url;
+        const inpUrl = document.getElementById("promoImgUrl");
+        if (inpUrl) inpUrl.value = url;
+        if (estado) estado.textContent = "✓ Foto lista.";
+      } catch (err) {
+        if (estado) estado.textContent = "Error al subir foto: " + err.message;
+        alert("No se pudo subir la foto de promoción: " + err.message);
+      }
+    }
+
+    async function agregarPromocionItem() {
+      if (!tieneControlTotal()) return;
+      const titulo = (document.getElementById("promoTitulo").value || "").trim();
+      const desc = (document.getElementById("promoDesc").value || "").trim();
+      const urlInput = (document.getElementById("promoImgUrl").value || "").trim();
+      const img = urlInput || promoImagenTemporal || "";
+
+      if (!titulo && !desc && !img) {
+        return alert("Ingresa al menos un título, descripción o foto para la promoción.");
+      }
+
+      const actuales = normalizarPromociones(config);
+      actuales.push({
+        id: "PROMO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        titulo,
+        desc,
+        img
+      });
+      config.promociones = actuales;
+      indicePromoActual = actuales.length - 1;
+      promoImagenTemporal = "";
+
       await guardarConfig();
-      cerrarModalConfig();
+      document.getElementById("promoTitulo").value = "";
+      document.getElementById("promoDesc").value = "";
+      document.getElementById("promoImgUrl").value = "";
+      const fileInp = document.getElementById("promoImgFile");
+      if (fileInp) fileInp.value = "";
+      const estado = document.getElementById("promoEstadoImg");
+      if (estado) estado.textContent = "";
+      renderListaPromosAdmin();
+    }
+
+    async function eliminarPromocionItem(idPromo) {
+      if (!tieneControlTotal()) return;
+      config.promociones = normalizarPromociones(config).filter(p => p.id !== idPromo);
+      indicePromoActual = 0;
+      await guardarConfig();
+      renderListaPromosAdmin();
+    }
+
+    function renderListaPromosAdmin() {
+      const cont = document.getElementById("listaPromosAdmin");
+      if (!cont) return;
+      const promos = normalizarPromociones(config);
+      if (!promos.length) {
+        cont.innerHTML = `<p style="font-size:13px; color:#6b7280; margin:6px 0;">Aún no hay promociones agregadas.</p>`;
+        return;
+      }
+      cont.innerHTML = promos.map(p => `
+        <div class="promo-item-admin">
+          <div style="display:flex; gap:10px; align-items:center; min-width:0;">
+            ${p.img ? `<img src="${p.img}" alt="${p.titulo || "Promo"}" />` : `<div style="width:58px; height:58px; border-radius:8px; background:#e5e7eb; display:flex; align-items:center; justify-content:center; flex-shrink:0;">🎟️</div>`}
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:13px; color:#111827;">${p.titulo || "(Sin título)"}</div>
+              ${p.desc ? `<div style="font-size:12px; color:#4b5563;">${p.desc}</div>` : ""}
+            </div>
+          </div>
+          <button type="button" class="btn-sec" onclick="eliminarPromocionItem('${p.id}')">Quitar</button>
+        </div>
+      `).join("");
     }
 
     async function guardarRedesModal() {
@@ -1531,14 +1893,42 @@
       const cont = document.getElementById("contenidoConfig");
       const tit = document.getElementById("tituloConfig");
       const puedeEditar = tieneControlTotal();
+      promoImagenTemporal = "";
 
       if (seccion === "promocion") {
-        tit.textContent = "Promoción activa";
-        cont.innerHTML = puedeEditar ? `
-          <div class="campo"><label>Texto de promoción (déjalo vacío para ocultar)</label>
-          <input type="text" id="cfgPromo" value="${config.promocion || ""}" /></div>
-          <button class="btn-verde" onclick="guardarPromocionModal()">Guardar promoción</button>
-        ` : `<p>${config.promocion || "No hay promociones activas."}</p>`;
+        tit.textContent = "Promociones con fotos";
+        if (puedeEditar) {
+          cont.innerHTML = `
+            <div class="campo">
+              <label>Título o oferta de la promoción</label>
+              <input type="text" id="promoTitulo" placeholder="Ej. 2x1 en abrazaderas o oferta por caja" />
+            </div>
+            <div class="campo">
+              <label>Detalle o vigencia (opcional)</label>
+              <input type="text" id="promoDesc" placeholder="Ej. Válido hasta agotar stock" />
+            </div>
+            <div class="campo">
+              <label>Foto de la promoción (archivo o enlace URL)</label>
+              <input type="file" id="promoImgFile" accept="image/*" onchange="subirFotoPromoModal(this.files[0])" style="margin-bottom:6px;" />
+              <input type="text" id="promoImgUrl" placeholder="https://... (opcional si subes archivo)" />
+              <small id="promoEstadoImg" style="color:#047857; font-weight:bold;"></small>
+            </div>
+            <button type="button" class="btn-verde" style="width:100%; margin-bottom:12px;" onclick="agregarPromocionItem()">+ Agregar promoción y publicar</button>
+            <div style="font-size:12px; font-weight:bold; color:#374151; margin-bottom:6px;">Promociones activas en todos los dispositivos:</div>
+            <div id="listaPromosAdmin" style="display:flex; flex-direction:column; gap:8px;"></div>
+          `;
+          renderListaPromosAdmin();
+        } else {
+          const promos = normalizarPromociones(config);
+          cont.innerHTML = promos.length ? promos.map(p => `
+            <div class="promo-item-admin">
+              <div>
+                <div style="font-weight:800; font-size:13px;">${p.titulo || "Promoción"}</div>
+                ${p.desc ? `<div style="font-size:12px; color:#4b5563;">${p.desc}</div>` : ""}
+              </div>
+            </div>
+          `).join("") : `<p>No hay promociones activas.</p>`;
+        }
       } else if (seccion === "redes") {
         tit.textContent = "Redes sociales";
         cont.innerHTML = puedeEditar ? `
@@ -1614,8 +2004,7 @@
         nombre: usr.nombre,
         usuario: usr.usuario,
         clave: usr.clave,
-        rol: "gerente",
-        actualizado_en: new Date().toISOString()
+        rol: "gerente"
       };
       const { error } = await supabaseClient
         .from(SUPABASE_CONFIG.tablaUsuarios)
@@ -1931,6 +2320,7 @@
     }
 
     function renderCatalogo() {
+      renderPromocionesCatalogo();
       const inp = document.getElementById("buscadorCatalogo");
       const q = inp ? inp.value.toLowerCase().trim() : "";
       const filtrados = productos.filter(p => {
@@ -2255,6 +2645,7 @@
       cambiarVista("login");
     }
     sincronizarDesdeSupabase();
+    suscribirCambiosEnVivo();
   </script>
 </body>
 </html>
